@@ -5,7 +5,9 @@ plugins {
 android {
     namespace = "manoellribeiro.dev.processing_android_core"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
