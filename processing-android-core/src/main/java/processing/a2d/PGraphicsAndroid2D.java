@@ -6,6 +6,9 @@
   Copyright (c) 2012-21 The Processing Foundation
   Copyright (c) 2005-12 Ben Fry and Casey Reas
 
+  Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
+  See processing-android-core/CORE_CHANGES.md.
+
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Lesser General Public
   License version 2.1 as published by the Free Software Foundation.
@@ -2077,7 +2080,7 @@ public class PGraphicsAndroid2D extends PGraphics {
     super.saveState();
 
     Context context = parent.getContext();
-    if (context == null || bitmap == null || parent.getSurface().getComponent().isService()) return;
+    if (context == null || bitmap == null) return;
     try {
       // Saving current width and height to avoid restoring the screen after a screen rotation
       restoreWidth = pixelWidth;

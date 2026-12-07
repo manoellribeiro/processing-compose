@@ -7,6 +7,9 @@
   Copyright (c) 2004-12 Ben Fry and Casey Reas
   Copyright (c) 2001-04 Massachusetts Institute of Technology
 
+  Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
+  See processing-android-core/CORE_CHANGES.md.
+
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Lesser General Public
   License as published by the Free Software Foundation, version 2.1.
@@ -6048,7 +6051,7 @@ public class PGraphicsOpenGL extends PGraphics {
       @Override
       public void run() {
         Context context = parent.getContext();
-        if (context == null || parent.getSurface().getComponent().isService()) return;
+        if (context == null) return;
         try {
           restoreWidth = pixelWidth;
           restoreHeight = pixelHeight;

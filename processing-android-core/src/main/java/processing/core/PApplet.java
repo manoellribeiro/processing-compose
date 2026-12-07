@@ -8,6 +8,7 @@
   Copyright (c) 2001-04 Massachusetts Institute of Technology
 
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -34,7 +35,6 @@ import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -8006,64 +8006,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
   //////////////////////////////////////////////////////////////
 
   // ANDROID-SPECIFIC API
-
-
-  // Wallpaper and wear API
-
-
-  public boolean wallpaperPreview() {
-    return surface.getEngine().isPreview();
-  }
-
-
-  public float wallpaperOffset() {
-    return surface.getEngine().getXOffset();
-  }
-
-
-  public int wallpaperHomeCount() {
-    float step = surface.getEngine().getXOffsetStep();
-    if (0 < step) {
-      return (int)(1 + 1 / step);
-    } else {
-      return 1;
-    }
-  }
-
-
-  public boolean wearAmbient() {
-    return surface.getEngine().isInAmbientMode();
-  }
-
-
-  public boolean wearInteractive() {
-    return !surface.getEngine().isInAmbientMode();
-  }
-
-
-  public boolean wearRound() {
-    return surface.getEngine().isRound();
-  }
-
-
-  public boolean wearSquare() {
-    return !surface.getEngine().isRound();
-  }
-
-
-  public Rect wearInsets() {
-    return surface.getEngine().getInsets();
-  }
-
-
-  public boolean wearLowBit() {
-    return surface.getEngine().useLowBitAmbient();
-  }
-
-
-  public boolean wearBurnIn() {
-    return surface.getEngine().requireBurnInProtection();
-  }
 
 
   // Ray casting API

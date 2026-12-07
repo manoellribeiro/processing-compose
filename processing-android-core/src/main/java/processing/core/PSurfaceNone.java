@@ -7,6 +7,7 @@
 
   Modified by Processing Compose, 2026-12-07: removed Wear OS watch-face support.
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -33,18 +34,13 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.Rect;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
-import android.os.ResultReceiver;
 
-import android.service.wallpaper.WallpaperService;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -54,8 +50,6 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 
 import processing.android.AppComponent;
-import processing.android.ServiceEngine;
-import processing.android.PermissionRequestor;
 
 /**
  * Base surface for Android2D and OpenGL renderers.
@@ -71,7 +65,6 @@ public class PSurfaceNone implements PSurface, PConstants {
   protected SurfaceView surfaceView;
   protected View view;
 
-  protected WallpaperService wallpaper;
 
   protected boolean requestedThreadStart = false;
   protected Thread thread;
@@ -90,24 +83,13 @@ public class PSurfaceNone implements PSurface, PConstants {
 
   @Override
   public Context getContext() {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      return activity;
-    } else if (component.getKind() == AppComponent.WALLPAPER) {
-      return wallpaper;
-    }
-    return null;
+    return activity;
   }
 
 
   @Override
   public Activity getActivity() {
     return activity;
-  }
-
-
-  @Override
-  public ServiceEngine getEngine() {
-    return component.getEngine();
   }
 
 
@@ -119,12 +101,7 @@ public class PSurfaceNone implements PSurface, PConstants {
 
   @Override
   public String getName() {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      return activity.getComponentName().getPackageName();
-    } else if (component.getKind() == AppComponent.WALLPAPER) {
-      return wallpaper.getPackageName();
-    }
-    return "";
+    return activity.getComponentName().getPackageName();
   }
 
 
@@ -204,29 +181,25 @@ public class PSurfaceNone implements PSurface, PConstants {
 
   @Override
   public void initView(int sketchWidth, int sketchHeight) {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      int displayWidth = component.getDisplayWidth();
-      int displayHeight = component.getDisplayHeight();
-      View rootView;
-      if (sketchWidth == displayWidth && sketchHeight == displayHeight) {
-        rootView = getSurfaceView();
-      } else {
-        RelativeLayout overallLayout = new RelativeLayout(activity);
-        RelativeLayout.LayoutParams lp =
-          new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                                          ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.addRule(RelativeLayout.CENTER_IN_PARENT);
+    int displayWidth = component.getDisplayWidth();
+    int displayHeight = component.getDisplayHeight();
+    View rootView;
+    if (sketchWidth == displayWidth && sketchHeight == displayHeight) {
+      rootView = getSurfaceView();
+    } else {
+      RelativeLayout overallLayout = new RelativeLayout(activity);
+      RelativeLayout.LayoutParams lp =
+        new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                                        ViewGroup.LayoutParams.WRAP_CONTENT);
+      lp.addRule(RelativeLayout.CENTER_IN_PARENT);
 
-        LinearLayout layout = new LinearLayout(activity);
-        layout.addView(getSurfaceView(), sketchWidth, sketchHeight);
-        overallLayout.addView(layout, lp);
-        overallLayout.setBackgroundColor(sketch.sketchWindowColor());
-        rootView = overallLayout;
-      }
-      setRootView(rootView);
-    } else if (component.getKind() == AppComponent.WALLPAPER) {
-      setRootView(getSurfaceView());
+      LinearLayout layout = new LinearLayout(activity);
+      layout.addView(getSurfaceView(), sketchWidth, sketchHeight);
+      overallLayout.addView(layout, lp);
+      overallLayout.setBackgroundColor(sketch.sketchWindowColor());
+      rootView = overallLayout;
     }
+    setRootView(rootView);
   }
 
 
@@ -238,20 +211,16 @@ public class PSurfaceNone implements PSurface, PConstants {
 
   @Override
   public void runOnUiThread(Runnable action) {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      activity.runOnUiThread(action);
-    }
+    activity.runOnUiThread(action);
   }
 
 
   @Override
   public void setOrientation(int which) {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      if (which == PORTRAIT) {
-        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-      } else if (which == LANDSCAPE) {
-        activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-      }
+    if (which == PORTRAIT) {
+      activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+    } else if (which == LANDSCAPE) {
+      activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
     }
   }
 
@@ -263,34 +232,22 @@ public class PSurfaceNone implements PSurface, PConstants {
 
   @Override
   public File getFilesDir() {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      return activity.getFilesDir();
-    } else if (component.getKind() == AppComponent.WALLPAPER) {
-      return wallpaper.getFilesDir();
-    }
-    return null;
+    return activity.getFilesDir();
   }
 
 
   @Override
   public File getFileStreamPath(String path) {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      return activity.getFileStreamPath(path);
-    } else if (component.getKind() == AppComponent.WALLPAPER) {
-      return wallpaper.getFileStreamPath(path);
-    }
-    return null;
+    return activity.getFileStreamPath(path);
   }
 
 
   @Override
   public InputStream openFileInput(String filename) {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      try {
-        return activity.openFileInput(filename);
-      } catch (FileNotFoundException e) {
-        System.err.println("Cannot open file " + filename);
-      }
+    try {
+      return activity.openFileInput(filename);
+    } catch (FileNotFoundException e) {
+      System.err.println("Cannot open file " + filename);
     }
     return null;
   }
@@ -298,21 +255,13 @@ public class PSurfaceNone implements PSurface, PConstants {
 
   @Override
   public AssetManager getAssets() {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      return activity.getAssets();
-    } else if (component.getKind() == AppComponent.WALLPAPER) {
-      return wallpaper.getBaseContext().getAssets();
-    }
-    return null;
+    return activity.getAssets();
   }
 
 
   @Override
   public void setSystemUiVisibility(int visibility) {
-    int kind = component.getKind();
-    if (kind == AppComponent.FRAGMENT || kind == AppComponent.WALLPAPER) {
-      surfaceView.setSystemUiVisibility(visibility);
-    }
+    surfaceView.setSystemUiVisibility(visibility);
   }
 
 
@@ -320,20 +269,14 @@ public class PSurfaceNone implements PSurface, PConstants {
   public void finish() {
     if (component == null) return;
 
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      // This is the correct way to stop the sketch programmatically, according to the developer's docs:
-      // https://developer.android.com/reference/android/app/Activity.html#onDestroy()
-      // https://developer.android.com/reference/android/app/Activity.html#finish()
-      // and online discussions:
-      // http://stackoverflow.com/questions/2033914/quitting-an-application-is-that-frowned-upon/2034238
-      // finish() it will trigger an onDestroy() event, which will translate down through the
-      // activity hierarchy and eventually pausing and stopping Processing's animation thread, etc.
-      activity.finish();
-    } else if (component.getKind() == AppComponent.WALLPAPER) {
-      // stopSelf() stops a service from within:
-      // https://developer.android.com/reference/android/app/Service.html#stopSelf()
-      wallpaper.stopSelf();
-    }
+    // This is the correct way to stop the sketch programmatically, according to the developer's docs:
+    // https://developer.android.com/reference/android/app/Activity.html#onDestroy()
+    // https://developer.android.com/reference/android/app/Activity.html#finish()
+    // and online discussions:
+    // http://stackoverflow.com/questions/2033914/quitting-an-application-is-that-frowned-upon/2034238
+    // finish() it will trigger an onDestroy() event, which will translate down through the
+    // activity hierarchy and eventually pausing and stopping Processing's animation thread, etc.
+    activity.finish();
   }
 
   ///////////////////////////////////////////////////////////
@@ -512,31 +455,7 @@ public class PSurfaceNone implements PSurface, PConstants {
 
 
   public void requestPermissions(String[] permissions) {
-      if (component.isService()) {
-      // https://developer.android.com/training/articles/wear-permissions.html
-      // Inspired by PermissionHelper.java from Michael von Glasow:
-      // https://github.com/mvglasow/satstat/blob/master/src/com/vonglasow/michael/satstat/utils/PermissionHelper.java
-      // Example of use:
-      // https://github.com/mvglasow/satstat/blob/master/src/com/vonglasow/michael/satstat/PasvLocListenerService.java
-      final ServiceEngine eng = getEngine();
-      if (eng != null) { // A valid service should have a non-null engine at this point, but just in case
-        ResultReceiver resultReceiver = new ResultReceiver(new Handler(Looper.getMainLooper())) {
-          @Override
-          protected void onReceiveResult (int resultCode, Bundle resultData) {
-            String[] outPermissions = resultData.getStringArray(PermissionRequestor.KEY_PERMISSIONS);
-            int[] grantResults = resultData.getIntArray(PermissionRequestor.KEY_GRANT_RESULTS);
-            eng.onRequestPermissionsResult(resultCode, outPermissions, grantResults);
-          }
-        };
-        final Intent permIntent = new Intent(getContext(), PermissionRequestor.class);
-        permIntent.putExtra(PermissionRequestor.KEY_RESULT_RECEIVER, resultReceiver);
-        permIntent.putExtra(PermissionRequestor.KEY_PERMISSIONS, permissions);
-        permIntent.putExtra(PermissionRequestor.KEY_REQUEST_CODE, REQUEST_PERMISSIONS);
-        // Show the dialog requesting the permissions
-        permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(permIntent);
-      }
-    } else if (activity != null) {
+    if (activity != null) {
       // Requesting permissions from user when the app resumes.
       // Nice example on how to handle user response
       // http://stackoverflow.com/a/35495855

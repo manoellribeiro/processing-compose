@@ -6,6 +6,7 @@
   Copyright (c) 2016-21 The Processing Foundation
 
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -38,7 +39,6 @@ import java.io.File;
 import java.io.InputStream;
 
 import processing.android.AppComponent;
-import processing.android.ServiceEngine;
 
 /*
  * Holds the surface view associated with the sketch, and the rendering thread
@@ -50,7 +50,6 @@ public interface PSurface {
   public AppComponent getComponent();
   public Context getContext();
   public Activity getActivity();
-  public ServiceEngine getEngine();
 
   public void dispose();
 

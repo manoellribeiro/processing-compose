@@ -6,6 +6,7 @@
   Copyright (c) 2016-21 The Processing Foundation
 
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -32,20 +33,12 @@ import processing.core.PApplet;
 import processing.core.PConstants;
 
 abstract public interface AppComponent extends PConstants {
-  static public final int FRAGMENT  = 0;
-  static public final int WALLPAPER = 1;
-  static public final int WATCHFACE = 2;
-
   public void initDimensions();
   public int getDisplayWidth();
   public int getDisplayHeight();
   public float getDisplayDensity();
-  public int getKind();
   public void setSketch(PApplet sketch);
   public PApplet getSketch();
-
-  public boolean isService();
-  public ServiceEngine getEngine();
 
   public void startActivity(Intent intent);
 

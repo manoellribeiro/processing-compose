@@ -7,6 +7,7 @@
 
   Modified by Processing Compose, 2026-12-07: removed Wear OS watch-face support.
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -29,7 +30,6 @@ package processing.a2d;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
-import android.service.wallpaper.WallpaperService;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -47,13 +47,8 @@ public class PSurfaceAndroid2D extends PSurfaceNone {
     this.sketch = graphics.parent;
     this.graphics = graphics;
     this.component = component;
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      activity = component.getActivity();
-      surfaceView = new SurfaceViewAndroid2D(activity, null);
-    } else if (component.getKind() == AppComponent.WALLPAPER) {
-      wallpaper = (WallpaperService)component;
-      surfaceView = new SurfaceViewAndroid2D(wallpaper, holder);
-    }
+    activity = component.getActivity();
+    surfaceView = new SurfaceViewAndroid2D(activity, null);
   }
 
   ///////////////////////////////////////////////////////////
