@@ -8,6 +8,7 @@
   Modified by Processing Compose, 2026-12-07: removed Wear OS watch-face support.
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
+  Modified by Processing Compose, 2026-12-07: removed permission handling.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -31,7 +32,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
-import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.Rect;
 import android.view.SurfaceHolder;
@@ -42,8 +42,6 @@ import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 
 
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -444,24 +442,6 @@ public class PSurfaceNone implements PSurface, PConstants {
 
         beforeTime = System.nanoTime();
       }
-    }
-  }
-
-
-  public boolean hasPermission(String permission) {
-    int res = ContextCompat.checkSelfPermission(getContext(), permission);
-    return res == PackageManager.PERMISSION_GRANTED;
-  }
-
-
-  public void requestPermissions(String[] permissions) {
-    if (activity != null) {
-      // Requesting permissions from user when the app resumes.
-      // Nice example on how to handle user response
-      // http://stackoverflow.com/a/35495855
-      // More on permission in Android 23:
-      // https://inthecheesefactory.com/blog/things-you-need-to-know-about-android-m-permission-developer-edition/en
-      ActivityCompat.requestPermissions(activity, permissions, REQUEST_PERMISSIONS);
     }
   }
 }

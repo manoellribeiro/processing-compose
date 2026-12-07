@@ -7,6 +7,7 @@
 
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
+  Modified by Processing Compose, 2026-12-07: removed permission handling.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -45,8 +46,6 @@ import processing.android.AppComponent;
  * handling
  */
 public interface PSurface {
-  public static final int REQUEST_PERMISSIONS = 1;
-
   public AppComponent getComponent();
   public Context getContext();
   public Activity getActivity();
@@ -98,7 +97,4 @@ public interface PSurface {
   public void finish();
 
   public void setFrameRate(float fps);
-
-  public boolean hasPermission(String permission);
-  public void requestPermissions(String[] permissions);
 }

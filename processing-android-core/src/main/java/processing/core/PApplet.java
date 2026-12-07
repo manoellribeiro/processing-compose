@@ -9,6 +9,7 @@
 
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
+  Modified by Processing Compose, 2026-12-07: removed permission handling.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -31,7 +32,6 @@ package processing.core;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -309,21 +309,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
    * Flag to determine if the user handled the back press.
    */
   public boolean handledBackPressed = true;
-
-  ///////////////////////////////////////////////////////////////
-  // Permission handling
-
-  /**
-   * Callback methods to handle permission requests
-   */
-  protected HashMap<String, String> permissionMethods = new HashMap<String, String>();
-
-
-  /**
-   * Permissions requested during one frame
-   */
-  protected ArrayList<String> reqPermissions = new ArrayList<String>();
-
 
   ///////////////////////////////////////////////////////////////
   // Rendering/timing
@@ -682,73 +667,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
     surface.runOnUiThread(action);
   }
 
-
-  public boolean hasPermission(String permission) {
-    return surface.hasPermission(permission);
-  }
-
-
-  public void requestPermission(String permission) {
-    if (!hasPermission(permission)) {
-      reqPermissions.add(permission);
-    }
-  }
-
-
-  public void requestPermission(String permission, String callback) {
-    requestPermission(permission, callback, this);
-  }
-
-
-  public void requestPermission(String permission, String callback, Object target) {
-    registerWithArgs(callback, target, new Class[] { boolean.class });
-    if (hasPermission(permission)) {
-      // If the app already has permission, still call the handle method as it
-      // may be doing some initialization
-      handleMethods(callback, new Object[] { true });
-    } else {
-      permissionMethods.put(permission, callback);
-      // Accumulating permissions so they requested all at once at the end
-      // of draw.
-      reqPermissions.add(permission);
-    }
-  }
-
-
-  public void onRequestPermissionsResult(int requestCode,
-                                         String permissions[],
-                                         int[] grantResults) {
-    if (requestCode == PSurface.REQUEST_PERMISSIONS) {
-      for (int i = 0; i < grantResults.length; i++) {
-        boolean granted = grantResults[i] == PackageManager.PERMISSION_GRANTED;
-        handlePermissionsResult(permissions[i], granted);
-      }
-    }
-  }
-
-
-  private void handlePermissionsResult(String permission, final boolean granted) {
-    String methodName = permissionMethods.get(permission);
-    final RegisteredMethods meth = registerMap.get(methodName);
-    if (meth != null) {
-      Handler handler = new Handler(Looper.getMainLooper());
-      handler.post(new Runnable() {
-        @Override
-        public void run() {
-          meth.handle(new Object[] { granted });
-        }
-      });
-    }
-  }
-
-
-  private void handlePermissions() {
-    if (0 < reqPermissions.size()) {
-      String[] req = reqPermissions.toArray(new String[reqPermissions.size()]);
-      surface.requestPermissions(req);
-      reqPermissions.clear();
-    }
-  }
 
   synchronized private void handleBackPressed() {
     if (requestedBackPress) {
@@ -1859,7 +1777,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
       dequeueEvents();
 
       handleMethods("draw");
-      handlePermissions();
       handleBackPressed();
 
       redraw = false;  // unset 'redraw' flag in case it was set
