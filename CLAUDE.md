@@ -26,6 +26,13 @@ libprocessing (the Processing Foundation's experimental Rust core).
    other composable: clipped by shapes, affected by `alpha`/`graphicsLayer`/animations, usable inside
    `Button`, `Card`, or `LazyColumn` items, with no thread per sketch. The core still does all the drawing;
    only where the frame is shown and who drives the frames is ours.
+6. **A sketch is a UI component, not an app.** It can fill the screen, be a background, or be a button,
+   but window- and app-level concerns always belong to the host app: permissions, back navigation, menus,
+   Activity results and intents, orientation, system bars, opening links or other apps, and finishing the
+   Activity. They are removed from our core (see `CORE_CHANGES.md`) and the public API never exposes them;
+   a sketch that needs one tells the app through a callback, and the app decides.
+   Sketch state survives configuration changes the Compose way: the host keeps the sketch instance (and
+   its frame in memory) alive across them. Pixels are never saved to disk to restore a sketch.
 
 ## Modules
 
@@ -57,36 +64,38 @@ can stay as stubs (`TODO()` or "not supported yet") until a real backend exists.
   sources jar with the artifact.
 - **Upstream:** changes of general use (e.g. `AppComponent.getActivity()`) should also be
   proposed upstream as pull requests.
-- **Allowed cleanup:** removing code that blocks a modern AndroidX/Compose build or has no use here
-  (watch-face and wallpaper paths, the old `android.support.wearable` dependency) is fine, logged in `CORE_CHANGES.md`.
+- **Allowed cleanup:** removing code that blocks a modern AndroidX/Compose build, has no use here, or
+  gives the sketch an app-level responsibility (rule 6) is fine, as its own `core:` commit logged in
+  `CORE_CHANGES.md`. Rows 1–6 are the cleanup done so far: watch faces, `PFragment`, wallpapers and
+  component kinds, permissions, back/menus/Activity hooks, window control and `exit()`.
 
-## Known facts about the core (from inspecting the Android-mode `processing-core.jar` shipped with IDE 4.5.2)
+## Known facts about the core
 
-- Compiled to Java 8 bytecode (class version 52). Uses `androidx.fragment.app.Fragment` in `PFragment`.
-- `PApplet.initSurface(AppComponent, SurfaceHolder)` plus `onResume`/`onPause`/`onDestroy`,
-  `surfaceTouchEvent`, `surfaceKeyDown`/`surfaceKeyUp`: the sketch can be hosted by any `AppComponent`.
-- `AppComponent` exposes `FRAGMENT`, `WALLPAPER`, and `WATCHFACE` kinds, `getKind`, display size and
-  density, `setSketch`/`getSketch`, `requestDraw`/`canDraw`, `dispose`, and `startActivity`.
-- **Compose-native hosting needs no core patch for 2D** (checked in our copy at `android-413`):
-  `PApplet.makeGraphics` is `protected`, so a `PApplet` subclass can supply its own renderer;
-  `PGraphicsAndroid2D.createSurface` can be overridden to return our own `PSurface`;
-  `PGraphicsAndroid2D` always draws into its `bitmap` field, and `endDraw` skips the copy to the screen
-  when the surface has no `SurfaceHolder`; `PApplet.handleDraw()` is `public`, so Compose's frame clock
-  can drive frames. The core only reaches its surface through the `PSurface` interface.
-- **Fragment assumptions in the stock surfaces (Fragment-free patch, needed only if we reuse them, e.g. for 3D):**
-  1. `processing.a2d.PSurfaceAndroid2D` constructor: `((PFragment) component).getActivity()`
-  2. `processing.opengl.PSurfaceGLES` constructor: same cast
-  3. `processing.core.PSurfaceNone.setHasOptionsMenu()`: casts to `PFragment`
+**Upstream** (`android-413`, and the IDE 4.5.2 `processing-core.jar`): Java 8 bytecode; hosted by
+`PFragment` (AndroidX Fragment), live wallpapers, or watch faces through `AppComponent` kinds; depends on
+`legacy-support-v4` and the old `android.support.wearable` library.
 
-  Fix: add `default Activity getActivity() { return null; }` to `AppComponent`, use
-  `component.getActivity()` in the two surfaces, and guard the options-menu call with
-  `instanceof PFragment`. `PFragment` already satisfies the new method.
-- Upstream's renderers reference `android.support.wearable.watchface.WatchFaceService` (old pre-AndroidX Wear library).
-  Our copy removed watch-face support and that dependency (`CORE_CHANGES.md` #1).
+**Our copy today** (after `CORE_CHANGES.md` rows 1–6):
+- No AndroidX dependency at all. The core module's runtime classpath is just `kotlin-stdlib` (added by AGP).
+- `AppComponent` has a single kind of host (an Activity): display size and density, `setSketch`/`getSketch`,
+  `requestDraw`/`canDraw`, `dispose`, and `getActivity()` (default `null`). No `getKind`, services, or `startActivity`.
+- `PApplet.initSurface(AppComponent, SurfaceHolder)` plus `onResume`/`onPause`/`onDestroy` and
+  `surfaceTouchEvent`/`surfaceKeyDown`/`surfaceKeyUp` are how a host drives a sketch. The sketch's own
+  `start`/`stop`/`pause`/`resume` hooks remain.
+- `PSurface` keeps context, files, assets, `runOnUiThread`, view setup, the thread methods, and `setFrameRate`.
+  The stock surfaces (`PSurfaceAndroid2D`, `PSurfaceGLES`) take the Activity from `component.getActivity()`.
+- **Compose-native hosting needs no core patch for 2D:** `PApplet.makeGraphics` is `protected`, so a
+  `PApplet` subclass can supply its own renderer; `PGraphicsAndroid2D.createSurface` can be overridden to
+  return our own `PSurface`; `PGraphicsAndroid2D` always draws into its `bitmap` field, and `endDraw` skips
+  the copy to the screen when the surface has no `SurfaceHolder`; `PApplet.handleDraw()` is `public`, so
+  Compose's frame clock can drive frames.
+- Still in the core, to revisit: `saveState`/`restoreState` write the frame to a `restore_pixels` cache file
+  on every pause (conflicts with rule 6), and `delay()` sleeps the drawing thread, which is the UI thread in our host.
 
 ## Roadmap
 
 1. ✅ Import the core unmodified and get `./gradlew :processing-android-core:assemble` passing.
+   Then remove watch-face, wallpaper, Fragment, and app-level code (`CORE_CHANGES.md` rows 1–6).
 2. Compose-native 2D host in `:backend-android-p4` (no core patch): our `PSurface`, a `PGraphicsAndroid2D`
    subclass, a Compose `AppComponent`, a frame loop on `withFrameNanos` drawing the frame `Bitmap` in a
    `Canvas`, pointer input, and the lifecycle bridged through `LocalLifecycleOwner`. A temporary
@@ -100,8 +109,8 @@ can stay as stubs (`TODO()` or "not supported yet") until a real backend exists.
    then the libraries. Set up CI.
 5. Later: more KMP targets, and a `backend-libprocessing` (FFI to the Rust core) once it supports
    embedding in a host-provided surface on mobile.
-   3D (`P2D`/`P3D`) through `AndroidEmbeddedExternalSurface` (Compose-native GL), which may need the
-   Fragment-free patch to reuse `PSurfaceGLES`.
+   3D (`P2D`/`P3D`) through `AndroidEmbeddedExternalSurface` (Compose-native GL), possibly reusing
+   `PSurfaceGLES` (already Fragment-free since `CORE_CHANGES.md` #2).
 
 ## Conventions
 
