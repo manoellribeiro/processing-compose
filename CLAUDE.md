@@ -40,13 +40,17 @@ libprocessing (the Processing Foundation's experimental Rust core).
    leaves composition, and started again (`setup()`) after a configuration change. State that must survive
    belongs to the app, which hoists it and passes it in. Sketches are never kept in a ViewModel, and pixels
    are never saved to disk.
+7. **Processing Compose, not Processing *Jetpack* Compose.** The goal is Compose on every platform.
+   Jetpack Compose on Android is the first host and the test bench for the API, not the target: the
+   API (`:processing-compose-api`) never depends on Android or Jetpack Compose, and only
+   `:processing-compose`'s platform source sets and the backends know a platform.
 
 ## Modules
 
 | Module | Type | Role |
 |---|---|---|
 | `:processing-compose-api` | KMP | Public API: `Sketch`, `Graphics`, input events, our own `Color`/`Image`/`Vec2` types. No platform or Processing types. |
-| `:processing-compose` | KMP | The `ProcessingCanvas(sketch, modifier)` composable (`expect`/`actual`). Only the Android `actual` is implemented for now. |
+| `:processing-compose` | KMP | The `ProcessingCanvas(sketch, modifier)` composable. For now it lives in `androidMain` only (Jetpack Compose); it becomes `expect`/`actual` with Compose Multiplatform when a second backend exists. Exposes `:processing-compose-api` as `api`. |
 | `:backend-android-p4` | Android library | Adapter to the core: a Compose `AppComponent`, our own `PSurface` (no view, no thread), a `PGraphicsAndroid2D` subclass whose frame `Bitmap` is copied to an `AndroidEmbeddedExternalSurface`, a frame loop on the shared Processing thread, pointer input → Processing events, an internal `PApplet` subclass that forwards to `Sketch`, `Graphics` → `PApplet` calls, and the lifecycle bridge. The only module that depends on the core. |
 | `:processing-android-core` | Android library (Java) | Vendored Processing for Android core, with our patches. Internal. |
 | `:sample` | Android app | Demo and test app. Plain `ComponentActivity` that depends on the libraries like an external user would. Never published, and contains no library code. |
@@ -114,6 +118,8 @@ can stay as stubs (`TODO()` or "not supported yet") until a real backend exists.
 3. Public `Sketch`/`Graphics` API in `:processing-compose-api` plus the adapter. Switch `:sample` to it.
    Start with what every backend can support: 2D shapes, color, transforms, text, images, and input.
    3D and shaders come later as optional capabilities.
+   Decisions: `ProcessingCanvas` is Android-only for now and the API is pure Kotlin in `commonMain`
+   (rule 7); drawing uses Processing names with Kotlin types (`fill(Color)`, `circle(x, y, d)`, `push { }`).
 4. Publishing: publish the core to Maven Central under our own group (with sources and the LGPL license),
    then the libraries. Set up CI.
 5. Later: more KMP targets, and a `backend-libprocessing` (FFI to the Rust core) once it supports

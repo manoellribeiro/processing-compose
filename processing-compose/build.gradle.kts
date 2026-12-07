@@ -1,7 +1,15 @@
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// Compose runs only on Android for now; iOS gets it with Compose Multiplatform (CLAUDE.md, roadmap step 3).
+composeCompiler {
+    targetKotlinPlatforms.set(setOf(KotlinPlatformType.androidJvm))
 }
 
 kotlin {
@@ -12,7 +20,9 @@ kotlin {
     android {
         namespace = "manoellribeiro.dev.processing_compose"
         compileSdk {
-            version = release(37)
+            version = release(37) {
+                minorApiLevel = 1
+            }
         }
         minSdk = 24
 
@@ -62,7 +72,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
-                // Add KMP dependencies here
+                api(project(":processing-compose-api"))
             }
         }
 
@@ -74,9 +84,10 @@ kotlin {
 
         androidMain {
             dependencies {
-                // Add Android-specific dependencies here. Note that this source set depends on
-                // commonMain by default and will correctly pull the Android artifacts of any KMP
-                // dependencies declared in commonMain.
+                implementation(project(":backend-android-p4"))
+                implementation(project.dependencies.platform(libs.androidx.compose.bom))
+                implementation(libs.androidx.compose.runtime)
+                implementation(libs.androidx.compose.ui)
             }
         }
 
