@@ -28,11 +28,12 @@ For performance work, help the user record a "before" baseline first (e.g. Layou
 
 When the user asks for an item, answer in this format and stop. Do not edit any file yet.
 
-1. **The concept**: the idea behind the problem in plain words, with a small example when it helps. Explain the general rule, not only this code.
-2. **The problem in this code**: point at the code by class and method name, never by line number, and show what goes wrong (e.g. what recomposes, what allocates, which bug happens).
-3. **The change, step by step**: before/after code for each step, small enough to read. Show every place that changes, including imports and callers.
-4. **Why it works**: tie the change back to the concept.
-5. **How to verify**: the manual tests and, when it applies, the measurement scenarios with the expected result.
+1. **What I will do**: start with the concrete actions, in plain words, before any theory: which files are created, changed, moved or deleted, and what stays untouched. Show a before/after view of the affected files or folders (e.g. a file tree). Say what changes in the build or the app's behaviour, or that nothing does. The user must be able to tell exactly what will happen on disk from this part alone.
+2. **The concept**: the idea behind the problem in plain words, with a small example when it helps. Explain the general rule, not only this code. Tie it to concrete situations in this project (e.g. "when upstream releases a fix…") rather than abstract benefits.
+3. **The problem in this code**: point at the code by class and method name, never by line number, and show what goes wrong (e.g. what recomposes, what allocates, which bug happens).
+4. **The change, step by step**: before/after code for each step, small enough to read. Show every place that changes, including imports and callers.
+5. **Why it works**: tie the change back to the concept.
+6. **How to verify**: the manual tests and, when it applies, the measurement scenarios with the expected result.
 
 Then wait. The user may ask questions, disagree, or suggest a different solution. Answer the questions; when the user proposes another approach, evaluate it honestly and use it if it works.
 
@@ -52,7 +53,11 @@ Some items end with "keep the code as it is". Say so clearly with the reason; te
 
 End the reply with the updated **Remaining tasks** checklist so the user never needs to scroll back: the Setup group, the numbered items (done ones marked, with a one-line result such as a measured gain), and the Later (optional) group.
 - Mark an item as "Applied ✅, still to do: your manual test" until the user confirms the test.
-- Never include commit steps or commit reminders. The user commits on their own.
+- Never include commit steps or commit reminders, except for `:processing-android-core` (see below). The user commits on their own.
+- **Core commit warnings:** `CLAUDE.md` requires the unmodified upstream import to be its own commit, and every later change to the core's Java sources or assets to be a small, focused commit prefixed `core:` and logged in `processing-android-core/CORE_CHANGES.md`. So warn the user when a core commit point is reached:
+  - before applying a change to the core's Java sources or assets, if earlier core work is still uncommitted (check with `git status`), so the two don't end up in one commit;
+  - after a core change is applied and tested, listing the files that belong in that commit, a suggested `core:` message, and the matching `CORE_CHANGES.md` entry.
+  Never run the commit yourself.
 
 ## 5. Findings outside the scope
 
