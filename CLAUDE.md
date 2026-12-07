@@ -21,11 +21,16 @@ libprocessing (the Processing Foundation's experimental Rust core).
 4. **Users never touch Processing types.** The public API (`:processing-compose-api`) exposes no
    `PApplet`, `PGraphics`, `PImage`, `PVector`, or `android.*` types. That way the backend
    (processing-android today, libprocessing later) can be swapped without breaking user code.
-5. **Compose-native rendering.** A sketch is drawn by Compose, as part of the normal UI: never by a
-   `SurfaceView`, `GLSurfaceView`, or `AndroidView` wrapping Processing's own views. It must behave like any
-   other composable: clipped by shapes, affected by `alpha`/`graphicsLayer`/animations, usable inside
-   `Button`, `Card`, or `LazyColumn` items, with no thread per sketch. The core still does all the drawing;
-   only where the frame is shown and who drives the frames is ours.
+5. **Compose-native rendering.** A sketch is shown as part of the normal Compose UI, through Compose's own
+   `AndroidEmbeddedExternalSurface` (composited by the GPU like any other element): never by a
+   `SurfaceView`, `GLSurfaceView`, or Processing's own views. It must behave like any other composable:
+   clipped by shapes, affected by `alpha`/`graphicsLayer`/animations, usable inside `Button`, `Card`, or
+   `LazyColumn` items. Sketches draw on one shared Processing thread: never the UI thread, never a thread
+   per sketch. The core still does all the drawing; only where the frame is shown and who drives the
+   frames is ours. "Compose-native" is about how a sketch is used and reasoned about: like any other
+   composable (a `Modifier`, a place in layout, the composable's lifetime). What Compose uses internally
+   to show it is an implementation detail, chosen by measured performance. (Measured in `perf/`: drawing on the UI thread into a bitmap that Compose draws cost
+   about a third of the frame rate and blocked the UI with heavy sketches.)
 6. **A sketch is a UI component, not an app.** It can fill the screen, be a background, or be a button,
    but window- and app-level concerns always belong to the host app: permissions, back navigation, menus,
    Activity results and intents, orientation, system bars, opening links or other apps, and finishing the
@@ -42,7 +47,7 @@ libprocessing (the Processing Foundation's experimental Rust core).
 |---|---|---|
 | `:processing-compose-api` | KMP | Public API: `Sketch`, `Graphics`, input events, our own `Color`/`Image`/`Vec2` types. No platform or Processing types. |
 | `:processing-compose` | KMP | The `ProcessingCanvas(sketch, modifier)` composable (`expect`/`actual`). Only the Android `actual` is implemented for now. |
-| `:backend-android-p4` | Android library | Adapter to the core: a Compose `AppComponent`, our own `PSurface` (no view, no thread), a `PGraphicsAndroid2D` subclass whose frame `Bitmap` Compose draws, a frame loop on Compose's frame clock, pointer input → Processing events, an internal `PApplet` subclass that forwards to `Sketch`, `Graphics` → `PApplet` calls, and the lifecycle bridge. The only module that depends on the core. |
+| `:backend-android-p4` | Android library | Adapter to the core: a Compose `AppComponent`, our own `PSurface` (no view, no thread), a `PGraphicsAndroid2D` subclass whose frame `Bitmap` is copied to an `AndroidEmbeddedExternalSurface`, a frame loop on the shared Processing thread, pointer input → Processing events, an internal `PApplet` subclass that forwards to `Sketch`, `Graphics` → `PApplet` calls, and the lifecycle bridge. The only module that depends on the core. |
 | `:processing-android-core` | Android library (Java) | Vendored Processing for Android core, with our patches. Internal. |
 | `:sample` | Android app | Demo and test app. Plain `ComponentActivity` that depends on the libraries like an external user would. Never published, and contains no library code. |
 
@@ -90,17 +95,19 @@ can stay as stubs (`TODO()` or "not supported yet") until a real backend exists.
   `PApplet` subclass can supply its own renderer; `PGraphicsAndroid2D.createSurface` can be overridden to
   return our own `PSurface`; `PGraphicsAndroid2D` always draws into its `bitmap` field, and `endDraw` skips
   the copy to the screen when the surface has no `SurfaceHolder`; `PApplet.handleDraw()` is `public`, so
-  Compose's frame clock can drive frames.
+  our host can drive frames.
 - Still in the core, to revisit: `saveState`/`restoreState` write the frame to a `restore_pixels` cache file
-  on every pause (conflicts with rule 6), and `delay()` sleeps the drawing thread, which is the UI thread in our host.
+  on every pause (conflicts with rule 6; our renderer skips them), and `delay()` sleeps the drawing thread,
+  which in our host is the Processing thread shared by every sketch.
 
 ## Roadmap
 
 1. ✅ Import the core unmodified and get `./gradlew :processing-android-core:assemble` passing.
    Then remove watch-face, wallpaper, Fragment, and app-level code (`CORE_CHANGES.md` rows 1–6).
 2. Compose-native 2D host in `:backend-android-p4` (no core patch): our `PSurface`, a `PGraphicsAndroid2D`
-   subclass, a Compose `AppComponent`, a frame loop on `withFrameNanos` drawing the frame `Bitmap` in a
-   `Canvas`, pointer input, and the lifecycle bridged through `LocalLifecycleOwner`. A temporary
+   subclass, a Compose `AppComponent`, a frame loop on the shared Processing thread copying the frame
+   `Bitmap` to an `AndroidEmbeddedExternalSurface`, pointer input, and the lifecycle bridged through
+   `LocalLifecycleOwner`. A temporary
    `ProcessingCanvas(papplet)` lets `:sample` test it until step 3 replaces it.
    Milestone: in a plain `ComponentActivity`, a circle follows the finger full screen, inside a rounded
    `Button` (corners, ripple, and click intact), and in several `LazyColumn` items that scroll smoothly.

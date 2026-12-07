@@ -1,58 +1,68 @@
 package manoellribeiro.dev.backend_android_p4
 
 import android.app.Activity
-import android.graphics.Bitmap
 import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 
 /**
- * One running sketch, sized to its composable. The composable drives it through these few calls,
- * so it never touches `PApplet` directly.
+ * One running sketch, sized to its surface. Every call into the sketch happens on
+ * [ProcessingThread], inside [run].
  */
 internal class SketchHost(
     private val sketch: ComposePApplet,
     activity: Activity,
     size: IntSize,
     density: Float,
+    private val target: FrameTarget,
 ) {
     private val graphics: ComposeGraphics2D
-    private val surface: ComposeSurface
-    private var lastDrawNanos: Long? = null
+    private val sketchSurface: ComposeSurface
 
     init {
         val component = ComposeAppComponent(activity, size.width, size.height, density)
         component.setSketch(sketch)
         sketch.initSurface(component, null)
         graphics = sketch.g as ComposeGraphics2D
-        surface = sketch.surface as ComposeSurface
+        sketchSurface = sketch.surface as ComposeSurface
     }
 
-    /** The last finished frame, or null before the first one. */
-    val frame: Bitmap?
-        get() = graphics.frame
-
-    fun start() = sketch.start()
-
-    /** Draws a frame if one is due at [frameTimeNanos]; returns true when [frame] changed. */
-    fun drawFrame(frameTimeNanos: Long): Boolean {
-        if (!surface.isDrawing) return false
-        val last = lastDrawNanos
-        if (last != null && frameTimeNanos - last < surface.frameIntervalNanos - FRAME_TOLERANCE_NANOS) {
-            return false
+    /**
+     * Runs the sketch until cancelled: follows [resumed] with `onResume`/`onPause`, draws at the
+     * sketch's frame rate while resumed, and destroys the sketch at the end.
+     */
+    suspend fun run(resumed: StateFlow<Boolean>) {
+        try {
+            coroutineScope {
+                launch(start = CoroutineStart.UNDISPATCHED) {
+                    resumed.collect { if (it) sketch.onResume() else sketch.onPause() }
+                }
+                sketch.start()
+                while (true) {
+                    resumed.first { it }
+                    val frameStart = System.nanoTime()
+                    drawFrame()
+                    val waitNanos = sketchSurface.frameIntervalNanos - (System.nanoTime() - frameStart)
+                    if (waitNanos > 0) delay(waitNanos / 1_000_000) else yield()
+                }
+            }
+        } finally {
+            withContext(NonCancellable) { sketch.onDestroy() }
         }
-        lastDrawNanos = frameTimeNanos
+    }
+
+    private fun drawFrame() {
+        if (!sketchSurface.isDrawing) return
         val framesBefore = sketch.frameCount
         sketch.handleDraw()
-        return sketch.frameCount != framesBefore
-    }
-
-    fun resume() = sketch.onResume()
-
-    fun pause() = sketch.onPause()
-
-    fun dispose() = sketch.onDestroy()
-
-    private companion object {
-        // Vsync timestamps jitter; without slack, frameRate(30) on 60 Hz would sometimes skip two vsyncs.
-        const val FRAME_TOLERANCE_NANOS = 2_000_000L
+        if (sketch.frameCount == framesBefore) return
+        graphics.frame?.let { target.post(it, sketch.sketchWindowColor()) }
     }
 }

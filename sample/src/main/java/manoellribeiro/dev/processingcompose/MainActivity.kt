@@ -9,9 +9,10 @@ import manoellribeiro.dev.backend_android_p4.ProcessingCanvas
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        PerfLog.markActivityCreated()
         super.onCreate(savedInstanceState)
         setContent {
-            ProcessingCanvas(sketch = ::BouncingSketch, modifier = Modifier.fillMaxSize())
+            ProcessingCanvas(sketch = ::PerfSketch, modifier = Modifier.fillMaxSize())
         }
     }
 }

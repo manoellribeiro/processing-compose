@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local performance measurements (perf/run.sh and its results), kept out of the repo
+/perf/

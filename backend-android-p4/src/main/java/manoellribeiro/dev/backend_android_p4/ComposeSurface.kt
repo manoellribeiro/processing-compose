@@ -5,8 +5,9 @@ import processing.core.PGraphics
 import processing.core.PSurfaceNone
 
 /**
- * A [processing.core.PSurface] with no view and no thread: the renderer keeps the frame in its bitmap,
- * Compose shows it, and Compose's frame clock calls [processing.core.PApplet.handleDraw].
+ * A [processing.core.PSurface] with no view and no thread of its own: the renderer keeps the frame in
+ * its bitmap, and the host calls [processing.core.PApplet.handleDraw] on the shared Processing thread
+ * and copies the frame to the screen.
  */
 internal class ComposeSurface(
     graphics: PGraphics,

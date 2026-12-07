@@ -8,7 +8,7 @@ import processing.core.PSurface
 
 /**
  * The 2D renderer for Compose: draws exactly like [PGraphicsAndroid2D], but into a [ComposeSurface]
- * (no view), leaving each finished frame in [frame] for Compose to show.
+ * (no view), leaving each finished frame in [frame] for the host to copy to the screen.
  */
 internal class ComposeGraphics2D : PGraphicsAndroid2D() {
 
@@ -24,10 +24,4 @@ internal class ComposeGraphics2D : PGraphicsAndroid2D() {
     override fun saveState() = Unit
 
     override fun restoreState() = Unit
-
-    // PGraphicsAndroid2D recycles the bitmap here, but the RenderThread may still draw the last
-    // frame after the sketch leaves composition. Dropping it lets the garbage collector free it.
-    override fun dispose() {
-        bitmap = null
-    }
 }
