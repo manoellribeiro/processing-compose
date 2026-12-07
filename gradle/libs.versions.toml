@@ -11,7 +11,6 @@ kotlinStdlib = "2.2.10"
 kotlinTest = "2.2.10"
 runner = "1.5.2"
 core = "1.5.0"
-legacySupportV4 = "1.0.0"
 composeBom = "2026.12.00"
 activityCompose = "1.13.0"
 lifecycleRuntimeCompose = "2.11.1"
@@ -27,7 +26,6 @@ kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", versio
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlinTest" }
 androidx-runner = { group = "androidx.test", name = "runner", version.ref = "runner" }
 androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }
-androidx-legacy-support-v4 = { group = "androidx.legacy", name = "legacy-support-v4", version.ref = "legacySupportV4" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
