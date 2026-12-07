@@ -6,6 +6,7 @@
   Copyright (c) 2016-21 The Processing Foundation
 
   Modified by Processing Compose, 2026-12-07: removed Wear OS watch-face support.
+  Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -43,7 +44,6 @@ import android.view.SurfaceHolder;
 import android.view.View;
 
 import processing.android.AppComponent;
-import processing.android.PFragment;
 import processing.core.PApplet;
 import processing.core.PGraphics;
 import processing.core.PSurfaceNone;
@@ -60,8 +60,7 @@ public class PSurfaceGLES extends PSurfaceNone {
     this.component = component;
     this.pgl = (PGLES)((PGraphicsOpenGL)graphics).pgl;
     if (component.getKind() == AppComponent.FRAGMENT) {
-      PFragment frag = (PFragment)component;
-      activity = frag.getActivity();
+      activity = component.getActivity();
       surfaceView = new SurfaceViewGLES(activity, null);
     } else if (component.getKind() == AppComponent.WALLPAPER) {
       wallpaper = (WallpaperService)component;

@@ -5,6 +5,9 @@
 
   Copyright (c) 2016-21 The Processing Foundation
 
+  Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  See processing-android-core/CORE_CHANGES.md.
+
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Lesser General Public
   License version 2.1 as published by the Free Software Foundation.
@@ -22,6 +25,7 @@
 
 package processing.android;
 
+import android.app.Activity;
 import android.content.Intent;
 
 import processing.core.PApplet;
@@ -44,6 +48,10 @@ abstract public interface AppComponent extends PConstants {
   public ServiceEngine getEngine();
 
   public void startActivity(Intent intent);
+
+  default public Activity getActivity() {
+    return null;
+  }
 
   public void requestDraw();
   public boolean canDraw();

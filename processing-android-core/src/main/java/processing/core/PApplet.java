@@ -7,6 +7,9 @@
   Copyright (c) 2004-12 Ben Fry and Casey Reas
   Copyright (c) 2001-04 Massachusetts Institute of Technology
 
+  Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  See processing-android-core/CORE_CHANGES.md.
+
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Lesser General Public
   License version 2.1 as published by the Free Software Foundation.
@@ -25,7 +28,6 @@
 package processing.core;
 
 import android.app.Activity;
-import android.app.FragmentManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -41,18 +43,15 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 
-import androidx.annotation.LayoutRes;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -121,11 +120,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
    * The surface this sketch draws to.
    */
   protected PSurface surface;
-
-  /**
-   * The view group containing the surface view of the PApplet.
-   */
-  public @LayoutRes int parentLayout = -1;
 
   /** The PGraphics renderer associated with this PApplet */
   public PGraphics g;
@@ -493,14 +487,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
 
 
   public void initSurface(AppComponent component, SurfaceHolder holder) {
-    parentLayout = -1;
-    initSurface(null, null,  null, component, holder);
-  }
-
-
-  public void initSurface(LayoutInflater inflater, ViewGroup container,
-                          Bundle savedInstanceState,
-                          AppComponent component, SurfaceHolder holder) {
     if (DEBUG) println("initSurface() happening here: " + Thread.currentThread().getName());
 
     component.initDimensions();
@@ -510,22 +496,11 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
 
     handleSettings();
 
-    boolean parentSize = false;
-    if (parentLayout == -1) {
-      if (fullScreen || width == -1 || height == -1) {
-        // Either sketch explicitly set to full-screen mode, or not
-        // size/fullScreen provided, so sketch uses the entire display
-        width = displayWidth;
-        height = displayHeight;
-      }
-    } else {
-      if (fullScreen || width == -1 || height == -1) {
-        // Dummy weight and height to initialize the PGraphics, will be resized
-        // when the view associated to the parent layout is created
-        width = 100;
-        height = 100;
-        parentSize = true;
-      }
+    if (fullScreen || width == -1 || height == -1) {
+      // Either sketch explicitly set to full-screen mode, or not
+      // size/fullScreen provided, so sketch uses the entire display
+      width = displayWidth;
+      height = displayHeight;
     }
 
     pixelWidth = width * pixelDensity;
@@ -538,13 +513,8 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
     surface = g.createSurface(component, holder, false);
     if (DEBUG) println("Created surface");
 
-    if (parentLayout == -1) {
-      setFullScreenVisibility();
-      surface.initView(width, height);
-    } else {
-      surface.initView(width, height, parentSize,
-                       inflater, container, savedInstanceState);
-    }
+    setFullScreenVisibility();
+    surface.initView(width, height);
 
     finished = false; // just for clarity
     // this will be cleared by draw() if it is not overridden
@@ -590,9 +560,7 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
 
   public void onResume() {
     if (DEBUG) System.out.println("PApplet.onResume() called");
-    if (parentLayout == -1) {
-      setFullScreenVisibility();
-    }
+    setFullScreenVisibility();
 
     handleMethods("resume");
 
@@ -694,14 +662,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
 
   synchronized public void onBackPressed() {
     requestedBackPress = true;
-  }
-
-
-  public FragmentManager getFragmentManager() {
-    if (getActivity() != null) {
-      return getActivity().getFragmentManager();
-    }
-    return null;
   }
 
 
@@ -1849,12 +1809,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
 
     if (g == null) return;
 
-    if (!surfaceChanged && parentLayout != -1) {
-      // When using a parent layout, don't start drawing until the sketch
-      // has been properly sized.
-      return;
-    }
-
     if (!looping && !redraw) return;
 
     if (insideDraw) {
@@ -2577,9 +2531,7 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
       InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
       imm.toggleSoftInput(InputMethodManager.HIDE_IMPLICIT_ONLY, 0);
       keyboardIsOpen = false;
-      if (parentLayout == -1) {
-        setFullScreenVisibility();
-      }
+      setFullScreenVisibility();
     }
   }
 

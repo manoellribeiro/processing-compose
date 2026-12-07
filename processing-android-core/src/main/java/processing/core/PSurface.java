@@ -5,6 +5,9 @@
 
   Copyright (c) 2016-21 The Processing Foundation
 
+  Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  See processing-android-core/CORE_CHANGES.md.
+
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Lesser General Public
   License version 2.1 as published by the Free Software Foundation.
@@ -27,12 +30,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetManager;
 import android.graphics.Rect;
-import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
-import android.view.ViewGroup;
 
 import java.io.File;
 import java.io.InputStream;
@@ -67,9 +67,6 @@ public interface PSurface {
   public void setRootView(View view);
 
   public void initView(int sketchWidth, int sketchHeight);
-  public void initView(int sketchWidth, int sketchHeight, boolean parentSize,
-                       LayoutInflater inflater, ViewGroup container,
-                       Bundle savedInstanceState);
 
   public void startActivity(Intent intent);
 

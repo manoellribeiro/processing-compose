@@ -5,6 +5,9 @@
 
   Copyright (c) 2016-21 The Processing Foundation
 
+  Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  See processing-android-core/CORE_CHANGES.md.
+
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Lesser General Public
   License version 2.1 as published by the Free Software Foundation.
@@ -31,7 +34,6 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
-import android.app.FragmentManager;
 
 
 // Methods that should be implemented in PApplet to maintain backward
@@ -60,6 +62,5 @@ public interface ActivityAPI {
   public void onBackPressed();
 
   // Activity management
-  public FragmentManager getFragmentManager();
   public Window getWindow();
 }

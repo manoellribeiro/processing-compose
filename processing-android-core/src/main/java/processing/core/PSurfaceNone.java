@@ -6,6 +6,7 @@
   Copyright (c) 2016-21 The Processing Foundation
 
   Modified by Processing Compose, 2026-12-07: removed Wear OS watch-face support.
+  Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -35,12 +36,10 @@ import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.LayoutInflater;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewGroup.LayoutParams;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.os.ResultReceiver;
@@ -55,7 +54,6 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 
 import processing.android.AppComponent;
-import processing.android.PFragment;
 import processing.android.ServiceEngine;
 import processing.android.PermissionRequestor;
 
@@ -233,37 +231,6 @@ public class PSurfaceNone implements PSurface, PConstants {
 
 
   @Override
-  public void initView(int sketchWidth, int sketchHeight, boolean parentSize,
-                       LayoutInflater inflater, ViewGroup container,
-                       Bundle savedInstanceState) {
-    // https://www.bignerdranch.com/blog/understanding-androids-layoutinflater-inflate/
-    ViewGroup rootView = (ViewGroup)inflater.inflate(sketch.parentLayout, container, false);
-
-    View view = getSurfaceView();
-    if (parentSize) {
-      LinearLayout.LayoutParams lp;
-      lp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT,
-                                         LayoutParams.MATCH_PARENT);
-      lp.weight = 1.0f;
-      lp.setMargins(0, 0, 0, 0);
-      view.setPadding(0,0,0,0);
-      rootView.addView(view, lp);
-    } else {
-      RelativeLayout layout = new RelativeLayout(activity);
-      RelativeLayout.LayoutParams lp =
-        new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                                        ViewGroup.LayoutParams.WRAP_CONTENT);
-      lp.addRule(RelativeLayout.CENTER_IN_PARENT);
-
-      layout.addView(view, sketchWidth, sketchHeight);
-      rootView.addView(layout, lp);
-    }
-    rootView.setBackgroundColor(sketch.sketchWindowColor());
-    setRootView(rootView);
-  }
-
-
-  @Override
   public void startActivity(Intent intent) {
     component.startActivity(intent);
   }
@@ -290,9 +257,6 @@ public class PSurfaceNone implements PSurface, PConstants {
 
 
   public void setHasOptionsMenu(boolean hasMenu) {
-    if (component.getKind() == AppComponent.FRAGMENT) {
-      ((PFragment)component).setHasOptionsMenu(hasMenu);
-    }
   }
 
 
