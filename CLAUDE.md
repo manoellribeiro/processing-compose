@@ -29,7 +29,7 @@ libprocessing (the Processing Foundation's experimental Rust core).
    per sketch. The core still does all the drawing; only where the frame is shown and who drives the
    frames is ours. "Compose-native" is about how a sketch is used and reasoned about: like any other
    composable (a `Modifier`, a place in layout, the composable's lifetime). What Compose uses internally
-   to show it is an implementation detail, chosen by measured performance. (Measured in `perf/`: drawing on the UI thread into a bitmap that Compose draws cost
+   to show it is an implementation detail, chosen by measured performance. (Measured against the Fragment approach on a Moto G6 Plus, 2026-12-07: drawing on the UI thread into a bitmap that Compose draws cost
    about a third of the frame rate and blocked the UI with heavy sketches.)
 6. **A sketch is a UI component, not an app.** It can fill the screen, be a background, or be a button,
    but window- and app-level concerns always belong to the host app: permissions, back navigation, menus,

@@ -1,9 +1,11 @@
 package manoellribeiro.dev.backend_android_p4
 
 import android.app.Activity
+import android.view.MotionEvent
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +27,8 @@ internal class SketchHost(
 ) {
     private val graphics: ComposeGraphics2D
     private val sketchSurface: ComposeSurface
+    private val frameLeft: Float
+    private val frameTop: Float
 
     init {
         val component = ComposeAppComponent(activity, size.width, size.height, density)
@@ -32,17 +36,27 @@ internal class SketchHost(
         sketch.initSurface(component, null)
         graphics = sketch.g as ComposeGraphics2D
         sketchSurface = sketch.surface as ComposeSurface
+        frameLeft = (size.width - sketch.width) / 2f
+        frameTop = (size.height - sketch.height) / 2f
     }
 
     /**
-     * Runs the sketch until cancelled: follows [resumed] with `onResume`/`onPause`, draws at the
-     * sketch's frame rate while resumed, and destroys the sketch at the end.
+     * Runs the sketch until cancelled: follows [resumed] with `onResume`/`onPause`, hands [touches]
+     * to the sketch between frames, draws at the sketch's frame rate while resumed, and destroys the
+     * sketch at the end.
      */
-    suspend fun run(resumed: StateFlow<Boolean>) {
+    suspend fun run(resumed: StateFlow<Boolean>, touches: ReceiveChannel<MotionEvent>) {
         try {
             coroutineScope {
                 launch(start = CoroutineStart.UNDISPATCHED) {
                     resumed.collect { if (it) sketch.onResume() else sketch.onPause() }
+                }
+                launch {
+                    for (event in touches) {
+                        event.offsetLocation(-frameLeft, -frameTop)
+                        sketch.surfaceTouchEvent(event)
+                        event.recycle()
+                    }
                 }
                 sketch.start()
                 while (true) {

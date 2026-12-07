@@ -12,7 +12,7 @@ class MainActivity : ComponentActivity() {
         PerfLog.markActivityCreated()
         super.onCreate(savedInstanceState)
         setContent {
-            ProcessingCanvas(sketch = ::PerfSketch, modifier = Modifier.fillMaxSize())
+            ProcessingCanvas(sketch = ::TouchSketch, modifier = Modifier.fillMaxSize())
         }
     }
 }

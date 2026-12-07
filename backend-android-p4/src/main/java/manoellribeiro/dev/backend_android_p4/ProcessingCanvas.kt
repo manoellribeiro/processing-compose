@@ -28,13 +28,14 @@ fun ProcessingCanvas(sketch: () -> ComposePApplet, modifier: Modifier = Modifier
     val density = LocalDensity.current.density
     val currentSketch by rememberUpdatedState(sketch)
     val resumed = remember { MutableStateFlow(false) }
+    val touchForwarder = remember { TouchForwarder() }
 
     LifecycleResumeEffect(Unit) {
         resumed.value = true
         onPauseOrDispose { resumed.value = false }
     }
 
-    AndroidEmbeddedExternalSurface(modifier) {
+    AndroidEmbeddedExternalSurface(modifier.then(touchForwarder.modifier)) {
         onSurface { surface, width, height ->
             val target = FrameTarget(surface)
             val size = MutableStateFlow(IntSize(width, height))
@@ -44,7 +45,8 @@ fun ProcessingCanvas(sketch: () -> ComposePApplet, modifier: Modifier = Modifier
             withContext(ProcessingThread.dispatcher) {
                 size.collectLatest { current ->
                     if (current.width > 0 && current.height > 0) {
-                        SketchHost(currentSketch(), activity, current, density, target).run(resumed)
+                        SketchHost(currentSketch(), activity, current, density, target)
+                            .run(resumed, touchForwarder.events)
                     }
                 }
             }
