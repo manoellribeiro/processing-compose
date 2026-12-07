@@ -6,6 +6,7 @@
   Copyright (c) 2016-21 The Processing Foundation
 
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
+  Modified by Processing Compose, 2026-12-07: removed back button, menu and Activity hooks.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -25,14 +26,6 @@
 
 package processing.android;
 
-import android.content.Intent;
-import android.os.Bundle;
-import android.view.ContextMenu;
-import android.view.ContextMenu.ContextMenuInfo;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-import android.view.View;
 import android.view.Window;
 
 
@@ -40,26 +33,9 @@ import android.view.Window;
 // compatibility with (some) functionality available from Activity/Fragment
 public interface ActivityAPI {
   // Lifecycle events
-  public void onCreate(Bundle savedInstanceState);
   public void onDestroy();
-  public void onStart();
-  public void onStop();
   public void onPause();
   public void onResume();
-
-  // Activity and intent events
-  public void onActivityResult(int requestCode, int resultCode, Intent data);
-  public void onNewIntent(Intent intent);
-
-  // Menu API
-  public void onCreateOptionsMenu(Menu menu, MenuInflater inflater);
-  public boolean onOptionsItemSelected(MenuItem item);
-  public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo);
-  public boolean onContextItemSelected(MenuItem item);
-  public void setHasOptionsMenu(boolean hasMenu);
-
-  // IO events
-  public void onBackPressed();
 
   // Activity management
   public Window getWindow();

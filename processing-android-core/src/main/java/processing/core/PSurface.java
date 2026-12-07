@@ -8,6 +8,7 @@
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   Modified by Processing Compose, 2026-12-07: removed permission handling.
+  Modified by Processing Compose, 2026-12-07: removed back button, menu and Activity hooks.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -71,8 +72,6 @@ public interface PSurface {
   public void runOnUiThread(Runnable action);
 
   public void setOrientation(int which);
-
-  public void setHasOptionsMenu(boolean hasMenu);
 
   public File getFilesDir();
 

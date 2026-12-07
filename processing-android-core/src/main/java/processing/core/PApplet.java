@@ -10,6 +10,7 @@
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   Modified by Processing Compose, 2026-12-07: removed permission handling.
+  Modified by Processing Compose, 2026-12-07: removed back button, menu and Activity hooks.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -38,14 +39,8 @@ import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.ContextMenu;
-import android.view.ContextMenu.ContextMenuInfo;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.View;
@@ -300,16 +295,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
    */
   boolean keyboardIsOpen = false;
 
-  /**
-   * Flag to determine if the back key was pressed.
-   */
-  private boolean requestedBackPress = false;
-
-  /**
-   * Flag to determine if the user handled the back press.
-   */
-  public boolean handledBackPressed = true;
-
   ///////////////////////////////////////////////////////////////
   // Rendering/timing
 
@@ -558,10 +543,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
       resume();
     }
 
-    // Set the handledBackPressed to true to handle the situation where a fragment is popping
-    // right back after pressing the back button (the sketch does not exit).
-    handledBackPressed = true;
-
     if (g != null) {
       g.restoreState();
     }
@@ -586,67 +567,12 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
   }
 
 
-  public void onStart() {
-    start();
-  }
-
-
-  public void onStop() {
-    stop();
-  }
-
-
-  public void onCreate(Bundle savedInstanceState) {
-    create();
-  }
-
-
   public void onDestroy() {
     handleMethods("onDestroy");
 
     surface.stopThread();
 
     dispose();
-  }
-
-
-  public void onActivityResult(int requestCode, int resultCode, Intent data) {
-    handleMethods("onActivityResult", new Object[] { requestCode, resultCode, data });
-  }
-
-
-  public void onNewIntent(Intent intent) {
-    handleMethods("onNewIntent", new Object[] { intent });
-  }
-
-
-  public void onCreateOptionsMenu(Menu menu, MenuInflater inflater){
-
-  }
-
-
-  public boolean onOptionsItemSelected(MenuItem item) {
-    return false;
-  }
-
-
-  public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
-
-  }
-
-
-  public boolean onContextItemSelected(MenuItem item) {
-    return false;
-  }
-
-
-  public void setHasOptionsMenu(boolean hasMenu) {
-    surface.setHasOptionsMenu(hasMenu);
-  }
-
-
-  synchronized public void onBackPressed() {
-    requestedBackPress = true;
   }
 
 
@@ -668,19 +594,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
   }
 
 
-  synchronized private void handleBackPressed() {
-    if (requestedBackPress) {
-      requestedBackPress = false;
-      backPressed();
-      if (!handledBackPressed) {
-        if (getActivity() != null) {
-          // Services don't have an activity associated to them, but back press could not be triggered for those anyways
-          getActivity().finish();
-        }
-        handledBackPressed = false;
-      }
-    }
-  }
 
   /**
    * @param method "size" or "fullScreen"
@@ -856,10 +769,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
   }
 
 
-  public void backPressed() {
-    handledBackPressed = false;
-  }
-
   //////////////////////////////////////////////////////////////
 
 
@@ -1004,10 +913,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
     // Android-lifecycle event handlers
     } else if (methodName.equals("onDestroy")) {
       registerNoArgs(methodName, target);
-    } else if (methodName.equals("onActivityResult")) {
-      registerWithArgs("onActivityResult", target, new Class[] { int.class, int.class, Intent.class });
-    } else if (methodName.equals("onNewIntent")) {
-      registerWithArgs("onNewIntent", target, new Class[] { Intent.class });
 
     } else {
       registerNoArgs(methodName, target);
@@ -1777,7 +1682,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
       dequeueEvents();
 
       handleMethods("draw");
-      handleBackPressed();
 
       redraw = false;  // unset 'redraw' flag in case it was set
       // (only do this once draw() has run, not just setup())
@@ -2725,15 +2629,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
     die(what);
   }
 
-
-  /**
-   * Conveniency method so perform initialization tasks when the activity is
-   * created, while avoiding the ackward call to onCreate() with the bundle
-   * and super.onCreate().
-   */
-  public void create() {
-
-  }
 
   /**
    * Should trigger a graceful activity/service shutdown (calling onPause/onStop, etc).

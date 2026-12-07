@@ -9,6 +9,7 @@
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   Modified by Processing Compose, 2026-12-07: removed permission handling.
+  Modified by Processing Compose, 2026-12-07: removed back button, menu and Activity hooks.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -220,10 +221,6 @@ public class PSurfaceNone implements PSurface, PConstants {
     } else if (which == LANDSCAPE) {
       activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
     }
-  }
-
-
-  public void setHasOptionsMenu(boolean hasMenu) {
   }
 
 
