@@ -7,6 +7,7 @@
 
   Modified by Processing Compose, 2026-12-07: removed Fragment hosting (PFragment).
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
+  Modified by Processing Compose, 2026-12-07: removed window control and leaving the sketch.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -27,7 +28,6 @@
 package processing.android;
 
 import android.app.Activity;
-import android.content.Intent;
 
 import processing.core.PApplet;
 import processing.core.PConstants;
@@ -39,8 +39,6 @@ abstract public interface AppComponent extends PConstants {
   public float getDisplayDensity();
   public void setSketch(PApplet sketch);
   public PApplet getSketch();
-
-  public void startActivity(Intent intent);
 
   default public Activity getActivity() {
     return null;

@@ -9,6 +9,7 @@
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   Modified by Processing Compose, 2026-12-07: removed permission handling.
   Modified by Processing Compose, 2026-12-07: removed back button, menu and Activity hooks.
+  Modified by Processing Compose, 2026-12-07: removed window control and leaving the sketch.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -30,7 +31,6 @@ package processing.core;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.content.res.AssetManager;
 import android.graphics.Rect;
 import android.view.SurfaceHolder;
@@ -67,11 +67,7 @@ public interface PSurface {
 
   public void initView(int sketchWidth, int sketchHeight);
 
-  public void startActivity(Intent intent);
-
   public void runOnUiThread(Runnable action);
-
-  public void setOrientation(int which);
 
   public File getFilesDir();
 
@@ -80,8 +76,6 @@ public interface PSurface {
   public InputStream openFileInput(String filename);
 
   public AssetManager getAssets();
-
-  public void setSystemUiVisibility(int visibility);
 
   public void startThread();
 
@@ -92,8 +86,6 @@ public interface PSurface {
   public boolean stopThread();
 
   public boolean isStopped();
-
-  public void finish();
 
   public void setFrameRate(float fps);
 }

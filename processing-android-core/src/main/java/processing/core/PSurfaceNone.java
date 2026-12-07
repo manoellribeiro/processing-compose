@@ -10,6 +10,7 @@
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   Modified by Processing Compose, 2026-12-07: removed permission handling.
   Modified by Processing Compose, 2026-12-07: removed back button, menu and Activity hooks.
+  Modified by Processing Compose, 2026-12-07: removed window control and leaving the sketch.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -31,8 +32,6 @@ package processing.core;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.ActivityInfo;
 import android.content.res.AssetManager;
 import android.graphics.Rect;
 import android.view.SurfaceHolder;
@@ -203,26 +202,9 @@ public class PSurfaceNone implements PSurface, PConstants {
 
 
   @Override
-  public void startActivity(Intent intent) {
-    component.startActivity(intent);
-  }
-
-
-  @Override
   public void runOnUiThread(Runnable action) {
     activity.runOnUiThread(action);
   }
-
-
-  @Override
-  public void setOrientation(int which) {
-    if (which == PORTRAIT) {
-      activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-    } else if (which == LANDSCAPE) {
-      activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-    }
-  }
-
 
 
   @Override
@@ -253,26 +235,6 @@ public class PSurfaceNone implements PSurface, PConstants {
     return activity.getAssets();
   }
 
-
-  @Override
-  public void setSystemUiVisibility(int visibility) {
-    surfaceView.setSystemUiVisibility(visibility);
-  }
-
-
-  @Override
-  public void finish() {
-    if (component == null) return;
-
-    // This is the correct way to stop the sketch programmatically, according to the developer's docs:
-    // https://developer.android.com/reference/android/app/Activity.html#onDestroy()
-    // https://developer.android.com/reference/android/app/Activity.html#finish()
-    // and online discussions:
-    // http://stackoverflow.com/questions/2033914/quitting-an-application-is-that-frowned-upon/2034238
-    // finish() it will trigger an onDestroy() event, which will translate down through the
-    // activity hierarchy and eventually pausing and stopping Processing's animation thread, etc.
-    activity.finish();
-  }
 
   ///////////////////////////////////////////////////////////
 

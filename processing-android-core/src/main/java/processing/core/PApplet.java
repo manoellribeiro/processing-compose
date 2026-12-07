@@ -11,6 +11,7 @@
   Modified by Processing Compose, 2026-12-07: removed wallpaper/watch support and component kinds.
   Modified by Processing Compose, 2026-12-07: removed permission handling.
   Modified by Processing Compose, 2026-12-07: removed back button, menu and Activity hooks.
+  Modified by Processing Compose, 2026-12-07: removed window control and leaving the sketch.
   See processing-android-core/CORE_CHANGES.md.
 
   This library is free software; you can redistribute it and/or
@@ -32,19 +33,15 @@ package processing.core;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
-import android.view.View;
-import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 
 
@@ -84,7 +81,6 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import processing.a2d.PGraphicsAndroid2D;
-import processing.android.ActivityAPI;
 import processing.android.AppComponent;
 import processing.android.CompatUtils;
 import processing.data.JSONArray;
@@ -101,7 +97,7 @@ import processing.opengl.PGraphics2D;
 import processing.opengl.PGraphics3D;
 import processing.opengl.PShader;
 
-public class PApplet extends Object implements ActivityAPI, PConstants {
+public class PApplet extends Object implements PConstants {
 
   static final public boolean DEBUG = false;
 //  static final public boolean DEBUG = true;
@@ -342,12 +338,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
    */
   public boolean finished;
 
-  /**
-   * true if exit() has been called so that things shut down
-   * once the main thread kicks off.
-   */
-  protected boolean exitCalled;
-
   boolean insideSettings;
 
   String renderer = JAVA2D;
@@ -483,7 +473,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
     surface = g.createSurface(component, holder, false);
     if (DEBUG) println("Created surface");
 
-    setFullScreenVisibility();
     surface.initView(width, height);
 
     finished = false; // just for clarity
@@ -499,38 +488,8 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
   }
 
 
-  private void setFullScreenVisibility() {
-    if (fullScreen) {
-      runOnUiThread(new Runnable() {
-        @Override
-        public void run() {
-          int visibility;
-          if (SDK < 19) {
-            // Pre-4.4
-            visibility = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
-          } else {
-            // 4.4 and higher. Integer instead of constants defined in View so it can
-            // build with SDK < 4.4
-            visibility = 256 |   // View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                         512 |   // View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                         1024 |  // View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                         View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-                         4 |     // View.SYSTEM_UI_FLAG_FULLSCREEN
-                         4096;   // View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-            // However, this visibility does not fix a bug where the navigation area
-            // turns black after resuming the app:
-            // https://code.google.com/p/android/issues/detail?id=170752
-          }
-          surface.setSystemUiVisibility(visibility);
-        }
-      });
-    }
-  }
-
-
   public void onResume() {
     if (DEBUG) System.out.println("PApplet.onResume() called");
-    setFullScreenVisibility();
 
     handleMethods("resume");
 
@@ -573,19 +532,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
     surface.stopThread();
 
     dispose();
-  }
-
-
-  public Window getWindow(){
-    if (getActivity() != null) {
-      return getActivity().getWindow();
-    }
-    return null;
-  }
-
-
-  public void startActivity(Intent intent) {
-    surface.startActivity(intent);
   }
 
 
@@ -1238,11 +1184,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
   public PGraphics getGraphics() {
     return g;
   }
-
-  public void orientation(int which) {
-   surface.setOrientation(which);
- }
-
 
  // . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 
@@ -2352,7 +2293,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
       InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
       imm.toggleSoftInput(InputMethodManager.HIDE_IMPLICIT_ONLY, 0);
       keyboardIsOpen = false;
-      setFullScreenVisibility();
     }
   }
 
@@ -2549,28 +2489,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
 //  }
 
 
-  public void link(String here) {
-    link(here, null);
-  }
-
-
-  /**
-   * Link to an external page without all the muss.
-   * <P>
-   * When run with an applet, uses the browser to open the url,
-   * for applications, attempts to launch a browser with the url.
-   * <P>
-   * Works on Mac OS X and Windows. For Linux, use:
-   * <PRE>open(new String[] { "firefox", url });</PRE>
-   * or whatever you want as your browser, since Linux doesn't
-   * yet have a standard method for launching URLs.
-   */
-  public void link(String url, String frameTitle) {
-    Intent viewIntent = new Intent("android.intent.action.VIEW", Uri.parse(url));
-    surface.startActivity(viewIntent);
-  }
-
-
   /**
    * Attempt to open a file using the platform's shell.
    */
@@ -2627,14 +2545,6 @@ public class PApplet extends Object implements ActivityAPI, PConstants {
   public void die(String what, Exception e) {
     if (e != null) e.printStackTrace();
     die(what);
-  }
-
-
-  /**
-   * Should trigger a graceful activity/service shutdown (calling onPause/onStop, etc).
-   */
-  public void exit() {
-    surface.finish();
   }
 
 
