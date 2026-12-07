@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="processing-compose-api">
+    <output-path>$PROJECT_DIR$/processing-compose-api/build/libs</output-path>
+    <root id="archive" name="processing-compose-api.jar">
+      <element id="module-output" name="Processing_Compose.processing-compose-api.androidMain" />
+    </root>
+  </artifact>
+</component>
