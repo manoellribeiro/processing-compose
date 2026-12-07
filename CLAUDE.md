@@ -31,8 +31,10 @@ libprocessing (the Processing Foundation's experimental Rust core).
    Activity results and intents, orientation, system bars, opening links or other apps, and finishing the
    Activity. They are removed from our core (see `CORE_CHANGES.md`) and the public API never exposes them;
    a sketch that needs one tells the app through a callback, and the app decides.
-   Sketch state survives configuration changes the Compose way: the host keeps the sketch instance (and
-   its frame in memory) alive across them. Pixels are never saved to disk to restore a sketch.
+   A sketch lives like any composable's `remember`ed state: kept in memory while paused, disposed when it
+   leaves composition, and started again (`setup()`) after a configuration change. State that must survive
+   belongs to the app, which hoists it and passes it in. Sketches are never kept in a ViewModel, and pixels
+   are never saved to disk.
 
 ## Modules
 

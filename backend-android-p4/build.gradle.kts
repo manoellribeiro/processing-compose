@@ -26,7 +26,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":processing-android-core"))
+    // api only while ComposePApplet is public; back to implementation once the Sketch API hides it.
+    api(project(":processing-android-core"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.ui)
