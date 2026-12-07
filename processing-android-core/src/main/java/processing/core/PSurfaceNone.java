@@ -5,6 +5,9 @@
 
   Copyright (c) 2016-21 The Processing Foundation
 
+  Modified by Processing Compose, 2026-12-07: removed Wear OS watch-face support.
+  See processing-android-core/CORE_CHANGES.md.
+
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Lesser General Public
   License version 2.1 as published by the Free Software Foundation.
@@ -43,7 +46,6 @@ import android.widget.RelativeLayout;
 import android.os.ResultReceiver;
 
 import android.service.wallpaper.WallpaperService;
-import android.support.wearable.watchface.WatchFaceService;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -72,7 +74,6 @@ public class PSurfaceNone implements PSurface, PConstants {
   protected View view;
 
   protected WallpaperService wallpaper;
-  protected WatchFaceService watchface;
 
   protected boolean requestedThreadStart = false;
   protected Thread thread;
@@ -95,8 +96,6 @@ public class PSurfaceNone implements PSurface, PConstants {
       return activity;
     } else if (component.getKind() == AppComponent.WALLPAPER) {
       return wallpaper;
-    } else if (component.getKind() == AppComponent.WATCHFACE) {
-      return watchface;
     }
     return null;
   }
@@ -126,8 +125,6 @@ public class PSurfaceNone implements PSurface, PConstants {
       return activity.getComponentName().getPackageName();
     } else if (component.getKind() == AppComponent.WALLPAPER) {
       return wallpaper.getPackageName();
-    } else if (component.getKind() == AppComponent.WATCHFACE) {
-      return watchface.getPackageName();
     }
     return "";
   }
@@ -306,8 +303,6 @@ public class PSurfaceNone implements PSurface, PConstants {
       return activity.getFilesDir();
     } else if (component.getKind() == AppComponent.WALLPAPER) {
       return wallpaper.getFilesDir();
-    } else if (component.getKind() == AppComponent.WATCHFACE) {
-      return watchface.getFilesDir();
     }
     return null;
   }
@@ -319,8 +314,6 @@ public class PSurfaceNone implements PSurface, PConstants {
       return activity.getFileStreamPath(path);
     } else if (component.getKind() == AppComponent.WALLPAPER) {
       return wallpaper.getFileStreamPath(path);
-    } else if (component.getKind() == AppComponent.WATCHFACE) {
-      return watchface.getFileStreamPath(path);
     }
     return null;
   }
@@ -345,8 +338,6 @@ public class PSurfaceNone implements PSurface, PConstants {
       return activity.getAssets();
     } else if (component.getKind() == AppComponent.WALLPAPER) {
       return wallpaper.getBaseContext().getAssets();
-    } else if (component.getKind() == AppComponent.WATCHFACE) {
-      return watchface.getBaseContext().getAssets();
     }
     return null;
   }
@@ -378,8 +369,6 @@ public class PSurfaceNone implements PSurface, PConstants {
       // stopSelf() stops a service from within:
       // https://developer.android.com/reference/android/app/Service.html#stopSelf()
       wallpaper.stopSelf();
-    } else if (component.getKind() == AppComponent.WATCHFACE) {
-      watchface.stopSelf();
     }
   }
 

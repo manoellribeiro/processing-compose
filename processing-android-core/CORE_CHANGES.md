@@ -16,4 +16,4 @@ Changes to our `build.gradle.kts` are not listed: it is our own file, not upstre
 
 | # | Files | What changed | Why |
 |---|---|---|---|
-| | | _No changes yet._ | |
+| 1 | `android/PWatchFaceCanvas.java`, `android/PWatchFaceGLES.java` (deleted); `core/PSurfaceNone.java`, `a2d/PSurfaceAndroid2D.java`, `opengl/PSurfaceGLES.java` | Removed Wear OS watch-face support: the two watch-face services and the `WATCHFACE` branches in the surfaces. Dropped the `com.google.android.support:wearable` and `com.google.android.wearable:wearable` dependencies. `AppComponent.WATCHFACE` and the `PApplet.wear*()` methods are kept. | We host sketches in Compose, not in watch faces. The old wearable library added appcompat, preference and recyclerview to every app using the library. |

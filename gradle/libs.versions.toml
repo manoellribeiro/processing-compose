@@ -12,7 +12,6 @@ kotlinTest = "2.2.10"
 runner = "1.5.2"
 core = "1.5.0"
 legacySupportV4 = "1.0.0"
-wearable = "2.9.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -26,8 +25,6 @@ kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.re
 androidx-runner = { group = "androidx.test", name = "runner", version.ref = "runner" }
 androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }
 androidx-legacy-support-v4 = { group = "androidx.legacy", name = "legacy-support-v4", version.ref = "legacySupportV4" }
-google-android-support-wearable = { group = "com.google.android.support", name = "wearable", version.ref = "wearable" }
-google-android-wearable = { group = "com.google.android.wearable", name = "wearable", version.ref = "wearable" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -5,6 +5,9 @@
 
   Copyright (c) 2016-21 The Processing Foundation
 
+  Modified by Processing Compose, 2026-12-07: removed Wear OS watch-face support.
+  See processing-android-core/CORE_CHANGES.md.
+
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Lesser General Public
   License version 2.1 as published by the Free Software Foundation.
@@ -26,7 +29,6 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.service.wallpaper.WallpaperService;
-import android.support.wearable.watchface.CanvasWatchFaceService;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -52,12 +54,6 @@ public class PSurfaceAndroid2D extends PSurfaceNone {
     } else if (component.getKind() == AppComponent.WALLPAPER) {
       wallpaper = (WallpaperService)component;
       surfaceView = new SurfaceViewAndroid2D(wallpaper, holder);
-    } else if (component.getKind() == AppComponent.WATCHFACE) {
-      watchface = (CanvasWatchFaceService)component;
-      surfaceView = null;
-      // Set as ready here, as watch faces don't have a surface view with a
-      // surfaceCreate() event to do it.
-      surfaceReady = true;
     }
   }
 
