@@ -49,7 +49,7 @@ libprocessing (the Processing Foundation's experimental Rust core).
 
 | Module | Type | Role |
 |---|---|---|
-| `:processing-compose-api` | KMP | Public API: `Sketch`, `Graphics`, input events, our own `Color`/`Image`/`Vec2` types. No platform or Processing types. |
+| `:processing-compose-api` | KMP | Public API: `Sketch`, `Graphics`, input events, our own `Color`/`Image`/`Vector2` types. No platform or Processing types. |
 | `:processing-compose` | KMP | The `ProcessingCanvas(sketch, modifier)` composable. For now it lives in `androidMain` only (Jetpack Compose); it becomes `expect`/`actual` with Compose Multiplatform when a second backend exists. Exposes `:processing-compose-api` as `api`. |
 | `:backend-android-p4` | Android library | Adapter to the core: a Compose `AppComponent`, our own `PSurface` (no view, no thread), a `PGraphicsAndroid2D` subclass whose frame `Bitmap` is copied to an `AndroidEmbeddedExternalSurface`, a frame loop on the shared Processing thread, pointer input → Processing events, an internal `PApplet` subclass that forwards to `Sketch`, `Graphics` → `PApplet` calls, and the lifecycle bridge. The only module that depends on the core. |
 | `:processing-android-core` | Android library (Java) | Vendored Processing for Android core, with our patches. Internal. |
