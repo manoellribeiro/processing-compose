@@ -91,16 +91,23 @@ abstract class Sketch {
     /** Every finger on the canvas now, in the order they touched it. */
     val touches: List<Touch> get() = requireHost.touches
 
-    // Input callbacks, called just before draw() for what happened since the last frame.
+    // Input callbacks for what happened since the last frame. They run right after draw(), in the
+    // same frame, so what they draw shows on top; with noLoop() they run as the input arrives.
     open fun Graphics.mousePressed() {}
     open fun Graphics.mouseReleased() {}
     open fun Graphics.mouseClicked() {}
     open fun Graphics.mouseDragged() {}
     /** Only for pointers that hover (a mouse or stylus); a finger never moves without pressing. */
     open fun Graphics.mouseMoved() {}
+    /** A hovering pointer (a mouse or stylus) came onto the canvas. */
+    open fun Graphics.mouseEntered() {}
+    /** A hovering pointer (a mouse or stylus) left the canvas. */
+    open fun Graphics.mouseExited() {}
     open fun Graphics.touchStarted() {}
     open fun Graphics.touchMoved() {}
     open fun Graphics.touchEnded() {}
+    /** The system took the gesture away, e.g. a scrolling list around the canvas started to scroll. */
+    open fun Graphics.touchCancelled() {}
 
     // Lifecycle
     /** The canvas left the screen for now (app in background, scrolled away…). */

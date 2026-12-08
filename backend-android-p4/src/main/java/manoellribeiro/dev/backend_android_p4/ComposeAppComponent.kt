@@ -5,13 +5,14 @@ import processing.android.AppComponent
 import processing.core.PApplet
 
 /**
- * The sketch's host as the core sees it. Its "display" is the composable the sketch is drawn in,
- * so a sketch without `size()` fills its composable, not the screen.
+ * The sketch's host as the core sees it. Its "display" is the screen for a `Sketch` (which fills
+ * its canvas through `size()` in `SketchApplet.settings`), and the canvas itself for an old
+ * [ComposePApplet], so one without `size()` fills its composable.
  */
 internal class ComposeAppComponent(
     private val activity: Activity,
-    private val widthPx: Int,
-    private val heightPx: Int,
+    private val displayWidth: Int,
+    private val displayHeight: Int,
     private val density: Float,
 ) : AppComponent {
 
@@ -19,9 +20,9 @@ internal class ComposeAppComponent(
 
     override fun initDimensions() = Unit
 
-    override fun getDisplayWidth(): Int = widthPx
+    override fun getDisplayWidth(): Int = displayWidth
 
-    override fun getDisplayHeight(): Int = heightPx
+    override fun getDisplayHeight(): Int = displayHeight
 
     override fun getDisplayDensity(): Float = density
 

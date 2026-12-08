@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import manoellribeiro.dev.backend_android_p4.ProcessingCanvas
+import manoellribeiro.dev.backend_android_p4.SketchCanvas
 
 private enum class Demo(val title: String) { FullScreen("Full screen"), Button("Button"), List("List") }
 
@@ -44,7 +45,7 @@ fun SampleApp() {
     ) { padding ->
         val modifier = Modifier.fillMaxSize().padding(padding)
         when (demo) {
-            Demo.FullScreen -> ProcessingCanvas(sketch = ::TouchSketch, modifier = modifier)
+            Demo.FullScreen -> SketchCanvas(sketch = ::TouchSketch, modifier = modifier)
             Demo.Button -> ButtonDemo(modifier)
             Demo.List -> ListDemo(modifier)
         }

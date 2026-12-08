@@ -3,6 +3,8 @@ package manoellribeiro.dev.backend_android_p4
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.Point
+import android.os.Build
 import androidx.compose.foundation.AndroidEmbeddedExternalSurface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,17 +18,30 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
+import manoellribeiro.dev.processing.Sketch
 
 /**
- * Temporary: shows a Processing sketch as a composable, until the public `Sketch` API replaces it.
- * [sketch] creates a new sketch each time one is needed: when the surface appears, and again when
- * its size changes.
+ * Shows a [Sketch] as a composable. [sketch] creates a new sketch each time one is needed: when
+ * the surface appears, and again when its size changes.
  */
 @Composable
+fun SketchCanvas(sketch: () -> Sketch, modifier: Modifier = Modifier) {
+    val currentSketch by rememberUpdatedState(sketch)
+    HostedCanvas(modifier) { size -> SketchApplet(currentSketch(), size) }
+}
+
+/** Temporary: shows an old-style [ComposePApplet], until the sample moves to `Sketch`. */
+@Composable
 fun ProcessingCanvas(sketch: () -> ComposePApplet, modifier: Modifier = Modifier) {
+    val currentSketch by rememberUpdatedState(sketch)
+    HostedCanvas(modifier) { currentSketch() }
+}
+
+/** [create] makes the applet for a canvas of the given size, on the Processing thread. */
+@Composable
+private fun HostedCanvas(modifier: Modifier, create: (IntSize) -> ComposePApplet) {
     val activity = LocalContext.current.findActivity()
     val density = LocalDensity.current.density
-    val currentSketch by rememberUpdatedState(sketch)
     val resumed = remember { MutableStateFlow(false) }
     val touchForwarder = remember { TouchForwarder() }
 
@@ -39,13 +54,14 @@ fun ProcessingCanvas(sketch: () -> ComposePApplet, modifier: Modifier = Modifier
         onSurface { surface, width, height ->
             val target = FrameTarget(surface)
             val size = MutableStateFlow(IntSize(width, height))
+            val display = activity.displaySize()
             surface.onChanged { newWidth, newHeight -> size.value = IntSize(newWidth, newHeight) }
             surface.onDestroyed { target.release() }
 
             withContext(ProcessingThread.dispatcher) {
                 size.collectLatest { current ->
                     if (current.width > 0 && current.height > 0) {
-                        SketchHost(currentSketch(), activity, current, density, target)
+                        SketchRunner(create(current), activity, current, display, density, target)
                             .run(resumed, touchForwarder.events)
                     }
                 }
@@ -59,3 +75,14 @@ private tailrec fun Context.findActivity(): Activity = when (this) {
     is ContextWrapper -> baseContext.findActivity()
     else -> error("ProcessingCanvas must be used inside an Activity")
 }
+
+/** The whole screen in pixels, like Processing's displayWidth and displayHeight. */
+private fun Activity.displaySize(): IntSize =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        windowManager.maximumWindowMetrics.bounds.let { IntSize(it.width(), it.height()) }
+    } else {
+        val size = Point()
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay.getRealSize(size)
+        IntSize(size.x, size.y)
+    }

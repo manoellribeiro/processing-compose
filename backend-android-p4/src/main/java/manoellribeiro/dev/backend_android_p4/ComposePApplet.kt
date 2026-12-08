@@ -9,6 +9,7 @@ import processing.core.PGraphics
  * Its main renderer is a [ComposeGraphics2D]; offscreen `createGraphics()` buffers are unchanged.
  */
 open class ComposePApplet : PApplet() {
+    private var pendingDelayMillis = 0L
 
     override fun makeGraphics(w: Int, h: Int, renderer: String, primary: Boolean): PGraphics {
         if (!primary) return super.makeGraphics(w, h, renderer, primary)
@@ -21,4 +22,14 @@ open class ComposePApplet : PApplet() {
             setSize(w, h)
         }
     }
+
+    /**
+     * Processing sleeps the drawing thread here, but that thread is shared by every sketch: only
+     * this sketch's next frame waits instead.
+     */
+    override fun delay(napTime: Int) {
+        if (napTime > 0) pendingDelayMillis += napTime
+    }
+
+    internal fun takeDelayMillis(): Long = pendingDelayMillis.also { pendingDelayMillis = 0 }
 }

@@ -18,10 +18,11 @@ import kotlinx.coroutines.yield
  * One running sketch, sized to its surface. Every call into the sketch happens on
  * [ProcessingThread], inside [run].
  */
-internal class SketchHost(
+internal class SketchRunner(
     private val sketch: ComposePApplet,
     activity: Activity,
     size: IntSize,
+    display: IntSize,
     density: Float,
     private val target: FrameTarget,
 ) {
@@ -31,7 +32,9 @@ internal class SketchHost(
     private val frameTop: Float
 
     init {
-        val component = ComposeAppComponent(activity, size.width, size.height, density)
+        // Temporary: old ComposePApplet sketches treat their canvas as the display, until item 7.
+        val reported = if (sketch is SketchApplet) display else size
+        val component = ComposeAppComponent(activity, reported.width, reported.height, density)
         component.setSketch(sketch)
         sketch.initSurface(component, null)
         graphics = sketch.g as ComposeGraphics2D
@@ -42,7 +45,7 @@ internal class SketchHost(
 
     /**
      * Runs the sketch until cancelled: follows [resumed] with `onResume`/`onPause`, hands [touches]
-     * to the sketch between frames, draws at the sketch's frame rate while resumed, and destroys the
+     * to the sketch between frames, draws at the sketch's frame rate while resumed (waiting longer after a `delay()`), and destroys the
      * sketch at the end.
      */
     suspend fun run(resumed: StateFlow<Boolean>, touches: ReceiveChannel<MotionEvent>) {
@@ -63,7 +66,8 @@ internal class SketchHost(
                     resumed.first { it }
                     val frameStart = System.nanoTime()
                     drawFrame()
-                    val waitNanos = sketchSurface.frameIntervalNanos - (System.nanoTime() - frameStart)
+                    val waitNanos = sketchSurface.frameIntervalNanos - (System.nanoTime() - frameStart) +
+                        sketch.takeDelayMillis() * 1_000_000
                     if (waitNanos > 0) delay(waitNanos / 1_000_000) else yield()
                 }
             }
