@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import manoellribeiro.dev.backend_android_p4.ProcessingCanvas as LegacyProcessingCanvas
 import manoellribeiro.dev.processing.ProcessingCanvas
 
 private enum class Demo(val title: String) { FullScreen("Full screen"), Button("Button"), List("List"), Image("Image") }
@@ -63,10 +62,10 @@ private fun ButtonDemo(modifier: Modifier) {
     ) {
         Text("Clicked $clicks times")
         Button(onClick = { clicks++ }, shape = RoundedCornerShape(48.dp), contentPadding = PaddingValues(0.dp)) {
-            LegacyProcessingCanvas(sketch = { FingerSketch(hue = 200f) }, modifier = Modifier.size(280.dp, 96.dp))
+            ProcessingCanvas(sketch = { FingerSketch(hue = 200f) }, modifier = Modifier.size(280.dp, 96.dp))
         }
         Button(onClick = { clicks++ }, shape = RoundedCornerShape(48.dp)) {
-            LegacyProcessingCanvas(sketch = { FingerSketch(hue = 30f) }, modifier = Modifier.size(232.dp, 64.dp))
+            ProcessingCanvas(sketch = { FingerSketch(hue = 30f) }, modifier = Modifier.size(232.dp, 64.dp))
         }
     }
 }
@@ -81,7 +80,7 @@ private fun ListDemo(modifier: Modifier) {
         items(30) { index ->
             Card {
                 Text("Sketch ${index + 1}", Modifier.padding(12.dp))
-                LegacyProcessingCanvas(
+                ProcessingCanvas(
                     sketch = { FingerSketch(hue = index * 37f % 360f) },
                     modifier = Modifier.fillMaxWidth().height(120.dp),
                 )

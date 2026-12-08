@@ -5,10 +5,11 @@ import processing.core.PConstants
 import processing.core.PGraphics
 
 /**
- * Temporary base class for sketches hosted in Compose, until the public `Sketch` API replaces it.
- * Its main renderer is a [ComposeGraphics2D]; offscreen `createGraphics()` buffers are unchanged.
+ * The core's view of a sketch hosted in Compose: a `delay()` that only postpones this sketch, and
+ * `preload()`. Its main renderer is a [ComposeGraphics2D]; offscreen `createGraphics()` buffers
+ * are unchanged.
  */
-open class ComposePApplet : PApplet() {
+internal open class ComposePApplet : PApplet() {
     private var pendingDelayMillis = 0L
 
     override fun makeGraphics(w: Int, h: Int, renderer: String, primary: Boolean): PGraphics {

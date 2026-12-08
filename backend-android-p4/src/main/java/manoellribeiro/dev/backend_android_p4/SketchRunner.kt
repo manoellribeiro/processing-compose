@@ -32,9 +32,7 @@ internal class SketchRunner(
     private val frameTop: Float
 
     init {
-        // Temporary: old ComposePApplet sketches treat their canvas as the display, until item 7.
-        val reported = if (sketch is SketchApplet) display else size
-        val component = ComposeAppComponent(activity, reported.width, reported.height, density)
+        val component = ComposeAppComponent(activity, display.width, display.height, density)
         component.setSketch(sketch)
         sketch.initSurface(component, null)
         graphics = sketch.g as ComposeGraphics2D

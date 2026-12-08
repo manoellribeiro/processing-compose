@@ -28,8 +28,7 @@ android {
 dependencies {
     // api: SketchCanvas takes a Sketch.
     api(project(":processing-compose-api"))
-    // api only while ComposePApplet is public; back to implementation once the sample uses only Sketch.
-    api(project(":processing-android-core"))
+    implementation(project(":processing-android-core"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.ui)

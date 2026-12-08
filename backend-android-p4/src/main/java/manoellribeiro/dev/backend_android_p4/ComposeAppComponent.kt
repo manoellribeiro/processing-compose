@@ -5,9 +5,8 @@ import processing.android.AppComponent
 import processing.core.PApplet
 
 /**
- * The sketch's host as the core sees it. Its "display" is the screen for a `Sketch` (which fills
- * its canvas through `size()` in `SketchApplet.settings`), and the canvas itself for an old
- * [ComposePApplet], so one without `size()` fills its composable.
+ * The sketch's host as the core sees it. Its "display" is the whole screen, like Processing's
+ * `displayWidth`/`displayHeight`; the sketch fills its canvas through `size()` in `SketchApplet.settings`.
  */
 internal class ComposeAppComponent(
     private val activity: Activity,

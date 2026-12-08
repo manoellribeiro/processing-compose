@@ -27,19 +27,6 @@ import manoellribeiro.dev.processing.Sketch
 @Composable
 fun SketchCanvas(sketch: () -> Sketch, modifier: Modifier = Modifier) {
     val currentSketch by rememberUpdatedState(sketch)
-    HostedCanvas(modifier) { size -> SketchApplet(currentSketch(), size) }
-}
-
-/** Temporary: shows an old-style [ComposePApplet], until the sample moves to `Sketch`. */
-@Composable
-fun ProcessingCanvas(sketch: () -> ComposePApplet, modifier: Modifier = Modifier) {
-    val currentSketch by rememberUpdatedState(sketch)
-    HostedCanvas(modifier) { currentSketch() }
-}
-
-/** [create] makes the applet for a canvas of the given size, on the Processing thread. */
-@Composable
-private fun HostedCanvas(modifier: Modifier, create: (IntSize) -> ComposePApplet) {
     val activity = LocalContext.current.findActivity()
     val density = LocalDensity.current.density
     val resumed = remember { MutableStateFlow(false) }
@@ -61,7 +48,7 @@ private fun HostedCanvas(modifier: Modifier, create: (IntSize) -> ComposePApplet
             withContext(ProcessingThread.dispatcher) {
                 size.collectLatest { current ->
                     if (current.width > 0 && current.height > 0) {
-                        SketchRunner(create(current), activity, current, display, density, target)
+                        SketchRunner(SketchApplet(currentSketch(), current), activity, current, display, density, target)
                             .run(resumed, touchForwarder.events)
                     }
                 }
