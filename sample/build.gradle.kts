@@ -39,6 +39,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":processing-compose"))
+    // Temporary: the Button and List tabs still use old ComposePApplet sketches (until item 7).
     implementation(project(":backend-android-p4"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
