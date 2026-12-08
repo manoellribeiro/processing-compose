@@ -5,13 +5,17 @@ package manoellribeiro.dev.processing
  * angles are in radians. A fresh frame keeps no transforms but keeps fill, stroke, mode and text
  * settings, like Processing.
  *
+ * The canvas is also an [Image], as in Processing: its pixels can be read and changed with
+ * `loadPixels()`, `pixels`, `updatePixels()`, `get`, `set`, `filter` and so on (`resize` and `mask`
+ * don't apply to it).
+ *
  * Implemented by each backend; sketches only call it.
  */
-interface Graphics {
+interface Graphics : Image {
     /** Canvas width in pixels. */
-    val width: Int
+    override val width: Int
     /** Canvas height in pixels. */
-    val height: Int
+    override val height: Int
     /** Frames drawn so far, starting at 1 in the first `draw()`. */
     val frameCount: Int
     /** The measured frames per second. */
@@ -54,6 +58,21 @@ interface Graphics {
     fun textSize(size: Float)
     fun textAlign(horizontal: HorizontalAlign, vertical: VerticalAlign = VerticalAlign.Baseline)
     fun text(text: String, x: Float, y: Float)
+
+    // Images
+    /** How [image] reads its numbers; [ImageMode.Corner] by default. */
+    fun imageMode(mode: ImageMode)
+    /** Draws [image] at its own size. */
+    fun image(image: Image, x: Float, y: Float)
+    fun image(image: Image, x: Float, y: Float, width: Float, height: Float)
+    /** Colours images drawn after it, and fades them with the colour's alpha. */
+    fun tint(color: Color)
+    fun noTint()
+
+    /** Saves the canvas as `screen-0001.tif` (with the frame number) in the app's private files folder. */
+    fun saveFrame()
+    /** Saves the canvas to [path]; `#` signs are replaced with the frame number, e.g. "frame-####.png". */
+    fun saveFrame(path: String)
 }
 
 /** How the four numbers given to `rect` and `ellipse` are read, like Processing's modes. */

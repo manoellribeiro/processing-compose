@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import manoellribeiro.dev.backend_android_p4.ProcessingCanvas as LegacyProcessingCanvas
 import manoellribeiro.dev.processing.ProcessingCanvas
 
-private enum class Demo(val title: String) { FullScreen("Full screen"), Button("Button"), List("List") }
+private enum class Demo(val title: String) { FullScreen("Full screen"), Button("Button"), List("List"), Image("Image") }
 
 @Composable
 fun SampleApp() {
@@ -48,6 +48,7 @@ fun SampleApp() {
             Demo.FullScreen -> ProcessingCanvas(sketch = ::TouchSketch, modifier = modifier)
             Demo.Button -> ButtonDemo(modifier)
             Demo.List -> ListDemo(modifier)
+            Demo.Image -> ProcessingCanvas(sketch = ::ImageSketch, modifier = modifier)
         }
     }
 }

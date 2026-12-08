@@ -68,7 +68,16 @@ abstract class Sketch {
         return SketchSettings(requestedWidth, requestedHeight, smoothLevel)
     }
 
-    /** Runs once, before the first [draw]. */
+    /**
+     * Runs once before [setup], like p5.js's `preload()`: its [Preload.loadImage] waits for each
+     * image without stopping other sketches on screen. Store what it loads in fields for setup().
+     */
+    open suspend fun Preload.preload() {}
+
+    /**
+     * Runs once, before the first [draw]. It may take its time (e.g. [loadImage]): other sketches
+     * on screen keep drawing meanwhile.
+     */
     open fun Graphics.setup() {}
 
     /** Runs every frame while looping, or once after each [redraw]. */
@@ -138,6 +147,21 @@ abstract class Sketch {
      * Processing the code after it in the same draw() runs straight away.
      */
     fun delay(milliseconds: Int) = requireHost.delay(milliseconds)
+
+    // Images
+    /**
+     * Loads an image from the app's assets folder (src/main/assets), a file path, or a URL, and
+     * returns null if it can't. It loads before returning: fine in setup() and preload(), but in
+     * draw() every sketch on screen waits for it, so load in advance or use [requestImage].
+     */
+    fun loadImage(path: String): Image? = requireHost.loadImage(path)
+
+    /** Starts loading an image in the background, like [loadImage]; [Image.width] shows the progress. */
+    fun requestImage(path: String): Image = requireHost.requestImage(path)
+
+    /** A new image of [width] × [height] pixels, all transparent (or black for [ImageFormat.Rgb]). */
+    fun createImage(width: Int, height: Int, format: ImageFormat = ImageFormat.Argb): Image =
+        requireHost.createImage(width, height, format)
 
     /** Milliseconds since this sketch was created. */
     fun millis(): Int = startTime.elapsedNow().inWholeMilliseconds.toInt()

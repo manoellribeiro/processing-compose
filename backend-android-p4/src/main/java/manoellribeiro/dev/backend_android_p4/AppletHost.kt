@@ -1,6 +1,8 @@
 package manoellribeiro.dev.backend_android_p4
 
 import manoellribeiro.dev.processing.BackendApi
+import manoellribeiro.dev.processing.Image
+import manoellribeiro.dev.processing.ImageFormat
 import manoellribeiro.dev.processing.SketchHost
 import manoellribeiro.dev.processing.Touch
 import processing.core.PApplet
@@ -29,4 +31,9 @@ internal class AppletHost(private val applet: PApplet) : SketchHost {
     override fun noLoop() = applet.noLoop()
     override fun redraw() = applet.redraw()
     override fun delay(milliseconds: Int) = applet.delay(milliseconds)
+    override fun loadImage(path: String): Image? = applet.loadImage(path)?.let(::AppletImage)
+    override fun requestImage(path: String): Image = AppletImage(applet.requestImage(path))
+
+    override fun createImage(width: Int, height: Int, format: ImageFormat): Image =
+        AppletImage(applet.createImage(width, height, format.constant))
 }

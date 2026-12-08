@@ -3,18 +3,24 @@ package manoellribeiro.dev.backend_android_p4
 import manoellribeiro.dev.processing.Color
 import manoellribeiro.dev.processing.Graphics
 import manoellribeiro.dev.processing.HorizontalAlign
+import manoellribeiro.dev.processing.Image
+import manoellribeiro.dev.processing.ImageMode
 import manoellribeiro.dev.processing.ShapeMode
 import manoellribeiro.dev.processing.VerticalAlign
 import processing.core.PApplet
 import processing.core.PConstants
+import processing.core.PImage
 
 /**
- * [Graphics] drawn by a [PApplet]: every call forwards to the matching Processing call.
+ * [Graphics] drawn by a [PApplet]: every call forwards to the matching Processing call. Its
+ * pixel functions ([PImageBacked]) work on the canvas renderer, the core's `g`.
  *
  * Colours go through the `int` calls except fully transparent ones: Processing reads an `int`
  * with no alpha bits and a value up to 255 as a gray level, so those use the four-channel calls.
  */
-internal class AppletGraphics(private val applet: PApplet) : Graphics {
+internal class AppletGraphics(private val applet: PApplet) : PImageBacked(), Graphics {
+    override val pImage: PImage get() = applet.g
+
     override val width: Int get() = applet.width
     override val height: Int get() = applet.height
     override val frameCount: Int get() = applet.frameCount
@@ -64,6 +70,19 @@ internal class AppletGraphics(private val applet: PApplet) : Graphics {
         applet.textAlign(horizontal.constant, vertical.constant)
 
     override fun text(text: String, x: Float, y: Float) = applet.text(text, x, y)
+
+    override fun imageMode(mode: ImageMode) = applet.imageMode(mode.constant)
+    override fun image(image: Image, x: Float, y: Float) = applet.image(image.pImage, x, y)
+
+    override fun image(image: Image, x: Float, y: Float, width: Float, height: Float) =
+        applet.image(image.pImage, x, y, width, height)
+
+    override fun tint(color: Color) =
+        if (color.alpha != 0) applet.tint(color.argb) else applet.tint(color.r, color.g, color.b, 0f)
+
+    override fun noTint() = applet.noTint()
+    override fun saveFrame() = applet.saveFrame()
+    override fun saveFrame(path: String) = applet.saveFrame(path)
 }
 
 private val Color.r: Float get() = red.toFloat()

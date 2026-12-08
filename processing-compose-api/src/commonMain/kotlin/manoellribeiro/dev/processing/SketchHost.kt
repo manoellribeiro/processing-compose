@@ -22,6 +22,9 @@ interface SketchHost {
     fun noLoop()
     fun redraw()
     fun delay(milliseconds: Int)
+    fun loadImage(path: String): Image?
+    fun requestImage(path: String): Image
+    fun createImage(width: Int, height: Int, format: ImageFormat): Image
 }
 
 /** What a sketch's settings() asked for. A [width] or [height] of 0 means "fill the canvas". */

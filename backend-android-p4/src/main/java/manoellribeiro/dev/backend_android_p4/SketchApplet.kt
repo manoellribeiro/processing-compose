@@ -23,6 +23,8 @@ internal class SketchApplet(private val sketch: Sketch, private val canvas: IntS
         if (requested.smooth == 0) noSmooth() else smooth(requested.smooth)
     }
 
+    override suspend fun preload() = with(sketch) { AppletPreload(this@SketchApplet).preload() }
+
     override fun setup() = with(sketch) { graphics.setup() }
     override fun draw() = with(sketch) { graphics.draw() }
 

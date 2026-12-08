@@ -32,4 +32,7 @@ open class ComposePApplet : PApplet() {
     }
 
     internal fun takeDelayMillis(): Long = pendingDelayMillis.also { pendingDelayMillis = 0 }
+
+    /** Runs before setup(), on the Processing thread; may suspend while it loads. */
+    internal open suspend fun preload() = Unit
 }

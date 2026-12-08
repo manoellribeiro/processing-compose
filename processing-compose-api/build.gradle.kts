@@ -16,6 +16,12 @@ kotlin {
         }
         minSdk = 24
 
+        // Same bytecode level as the Android modules and typical apps, so apps can inline our
+        // inline functions (e.g. push { }).
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        }
+
         withHostTestBuilder {
         }
 

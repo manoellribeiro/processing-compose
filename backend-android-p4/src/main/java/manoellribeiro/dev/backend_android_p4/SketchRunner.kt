@@ -44,15 +44,27 @@ internal class SketchRunner(
     }
 
     /**
-     * Runs the sketch until cancelled: follows [resumed] with `onResume`/`onPause`, hands [touches]
-     * to the sketch between frames, draws at the sketch's frame rate while resumed (waiting longer after a `delay()`), and destroys the
-     * sketch at the end.
+     * Runs the sketch until cancelled: `preload()` (suspending, on the Processing thread), then
+     * `setup()` on [ProcessingThread.setupDispatcher] so a slow setup doesn't stop other sketches.
+     * Only then does it follow [resumed] with `onResume`/`onPause`, hand [touches] to the sketch
+     * between frames, and draw at the sketch's frame rate while resumed (waiting longer after a
+     * `delay()`). It destroys the sketch at the end.
      */
     suspend fun run(resumed: StateFlow<Boolean>, touches: ReceiveChannel<MotionEvent>) {
         try {
+            resumed.first { it }
+            sketch.start()
+            sketch.preload()
+            withContext(ProcessingThread.setupDispatcher) { drawFrame() }
+            delay(sketch.takeDelayMillis())
             coroutineScope {
                 launch(start = CoroutineStart.UNDISPATCHED) {
-                    resumed.collect { if (it) sketch.onResume() else sketch.onPause() }
+                    var paused = false
+                    resumed.collect { isResumed ->
+                        if (isResumed && paused) sketch.onResume()
+                        if (!isResumed && !paused) sketch.onPause()
+                        paused = !isResumed
+                    }
                 }
                 launch {
                     for (event in touches) {
@@ -61,7 +73,6 @@ internal class SketchRunner(
                         event.recycle()
                     }
                 }
-                sketch.start()
                 while (true) {
                     resumed.first { it }
                     val frameStart = System.nanoTime()

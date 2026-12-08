@@ -24,6 +24,9 @@ class SketchTest {
         override fun noLoop() { isLooping = false }
         override fun redraw() = Unit
         override fun delay(milliseconds: Int) { delayed += milliseconds }
+        override fun loadImage(path: String): Image? = null
+        override fun requestImage(path: String): Image = error("not used")
+        override fun createImage(width: Int, height: Int, format: ImageFormat): Image = error("not used")
     }
 
     private class EmptySketch : Sketch()
