@@ -12,8 +12,6 @@ interface Graphics {
     val width: Int
     /** Canvas height in pixels. */
     val height: Int
-    /** Pixels per density-independent pixel (dp), to size things like the rest of the UI. */
-    val density: Float
     /** Frames drawn so far, starting at 1 in the first `draw()`. */
     val frameCount: Int
     /** The measured frames per second. */

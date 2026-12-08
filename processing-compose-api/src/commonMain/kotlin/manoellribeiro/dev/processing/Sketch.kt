@@ -1,0 +1,143 @@
+package manoellribeiro.dev.processing
+
+/**
+ * A Processing sketch. [setup] and [draw] run with the canvas's [Graphics] as their receiver, so
+ * drawing calls need no prefix; so do the input callbacks, which may draw too.
+ *
+ * Each time a canvas starts it (first shown, resized, or after a configuration change) it gets a
+ * new instance, and its fields live as long as that instance. Everything here runs on the
+ * Processing thread, never at the same time as anything else in the sketch.
+ */
+@OptIn(BackendApi::class)
+abstract class Sketch {
+    /** Set by the backend before [settings]. */
+    @BackendApi
+    var host: SketchHost? = null
+
+    /** Observers added with [addObserver], for the backend to notify. */
+    @BackendApi
+    var observers: List<SketchObserver> = emptyList()
+        private set
+
+    private var insideSettings = false
+    private var requestedWidth = 0
+    private var requestedHeight = 0
+    private var smoothLevel = 1
+
+    private val requireHost: SketchHost
+        get() = checkNotNull(host) { "This works from settings(), setup(), draw() and the callbacks, not from the constructor" }
+
+    // Settings
+    /** Runs once before [setup]; the only place for [size], [smooth] and [noSmooth]. */
+    open fun settings() {}
+
+    /**
+     * Draws at [width] × [height] pixels, centred in the canvas. Without it the sketch fills the
+     * canvas.
+     */
+    fun size(width: Int, height: Int) {
+        check(insideSettings) { "size() can only be used inside settings()" }
+        requestedWidth = width
+        requestedHeight = height
+    }
+
+    fun smooth(level: Int = 1) {
+        if (insideSettings) smoothLevel = level else println("smooth() can only be used inside settings()")
+    }
+
+    fun noSmooth() {
+        if (insideSettings) smoothLevel = 0 else println("noSmooth() can only be used inside settings()")
+    }
+
+    /** Runs [settings] and returns what it asked for. */
+    @BackendApi
+    fun runSettings(): SketchSettings {
+        insideSettings = true
+        try {
+            settings()
+        } finally {
+            insideSettings = false
+        }
+        return SketchSettings(requestedWidth, requestedHeight, smoothLevel)
+    }
+
+    /** Runs once, before the first [draw]. */
+    open fun Graphics.setup() {}
+
+    /** Runs every frame while looping, or once after each [redraw]. */
+    open fun Graphics.draw() {}
+
+    // Display: the whole screen, in pixels, even when the canvas is smaller.
+    val displayWidth: Int get() = requireHost.displayWidth
+    val displayHeight: Int get() = requireHost.displayHeight
+    /** Pixels per density-independent pixel (dp), to size things like the rest of the UI. */
+    val displayDensity: Float get() = requireHost.displayDensity
+
+    // Pointer state. The "mouse" is the first finger on a touch screen, like Processing for Android.
+    val mouseX: Float get() = requireHost.mouseX
+    val mouseY: Float get() = requireHost.mouseY
+    /** [mouseX] in the previous frame. */
+    val pmouseX: Float get() = requireHost.pmouseX
+    /** [mouseY] in the previous frame. */
+    val pmouseY: Float get() = requireHost.pmouseY
+    val mousePressed: Boolean get() = requireHost.mousePressed
+    /** Every finger on the canvas now, in the order they touched it. */
+    val touches: List<Touch> get() = requireHost.touches
+
+    // Input callbacks, called just before draw() for what happened since the last frame.
+    open fun Graphics.mousePressed() {}
+    open fun Graphics.mouseReleased() {}
+    open fun Graphics.mouseClicked() {}
+    open fun Graphics.mouseDragged() {}
+    /** Only for pointers that hover (a mouse or stylus); a finger never moves without pressing. */
+    open fun Graphics.mouseMoved() {}
+    open fun Graphics.touchStarted() {}
+    open fun Graphics.touchMoved() {}
+    open fun Graphics.touchEnded() {}
+
+    // Lifecycle
+    /** The canvas left the screen for now (app in background, scrolled away…). */
+    open fun pause() {}
+    open fun resume() {}
+    /** The canvas is gone; release anything the sketch holds. */
+    open fun dispose() {}
+
+    fun addObserver(observer: SketchObserver) {
+        observers = observers + observer
+    }
+
+    fun removeObserver(observer: SketchObserver) {
+        observers = observers - observer
+    }
+
+    // Loop control
+    /** Sets the target frames per second; read the measured one from [Graphics.frameRate]. */
+    fun frameRate(fps: Float) = requireHost.frameRate(fps)
+    fun loop() = requireHost.loop()
+    fun noLoop() = requireHost.noLoop()
+    /** Draws one more frame while not looping. */
+    fun redraw() = requireHost.redraw()
+    val isLooping: Boolean get() = requireHost.isLooping
+
+    /**
+     * Shows this sketch's next frame [milliseconds] later. Other sketches keep running, and unlike
+     * Processing the code after it in the same draw() runs straight away.
+     */
+    fun delay(milliseconds: Int) = requireHost.delay(milliseconds)
+}
+
+/** One finger on the canvas. [id] stays the same while that finger stays down. */
+data class Touch(val id: Int, val x: Float, val y: Float, val area: Float, val pressure: Float) {
+    val position: Vector2 get() = Vector2(x, y)
+}
+
+/** Hears about a sketch's frames and lifecycle, like Processing's `registerMethod`; every method is optional. */
+interface SketchObserver {
+    /** Before each draw(). */
+    fun pre() {}
+    /** After each draw(). */
+    fun post() {}
+    fun pause() {}
+    fun resume() {}
+    fun dispose() {}
+}
