@@ -1,5 +1,8 @@
 package manoellribeiro.dev.processing
 
+import kotlin.random.Random
+import kotlin.time.TimeSource
+
 /**
  * A Processing sketch. [setup] and [draw] run with the canvas's [Graphics] as their receiver, so
  * drawing calls need no prefix; so do the input callbacks, which may draw too.
@@ -23,6 +26,10 @@ abstract class Sketch {
     private var requestedWidth = 0
     private var requestedHeight = 0
     private var smoothLevel = 1
+
+    private val startTime = TimeSource.Monotonic.markNow()
+    private val randomGenerator = ProcessingRandom(Random.nextLong())
+    private val perlinNoise = PerlinNoise()
 
     private val requireHost: SketchHost
         get() = checkNotNull(host) { "This works from settings(), setup(), draw() and the callbacks, not from the constructor" }
@@ -124,6 +131,43 @@ abstract class Sketch {
      * Processing the code after it in the same draw() runs straight away.
      */
     fun delay(milliseconds: Int) = requireHost.delay(milliseconds)
+
+    /** Milliseconds since this sketch was created. */
+    fun millis(): Int = startTime.elapsedNow().inWholeMilliseconds.toInt()
+
+    // Random numbers and noise: each sketch has its own generators, the same ones Processing uses,
+    // so a seed gives the same numbers as in Processing.
+    /** A random number from 0 up to, but not including, [high]. */
+    fun random(high: Float): Float {
+        if (high == 0f || high.isNaN()) return 0f
+        var value: Float
+        do value = randomGenerator.nextFloat() * high while (value == high)
+        return value
+    }
+
+    /** A random number from [low] up to, but not including, [high]. */
+    fun random(low: Float, high: Float): Float {
+        if (low >= high) return low
+        var value: Float
+        do value = random(high - low) + low while (value == high)
+        return value
+    }
+
+    /** A random number from a normal distribution with mean 0 and standard deviation 1. */
+    fun randomGaussian(): Float = randomGenerator.nextGaussian().toFloat()
+
+    fun randomSeed(seed: Long) = randomGenerator.setSeed(seed)
+
+    /** Perlin noise at the given coordinates, from 0 to 1; nearby coordinates give nearby values. */
+    fun noise(x: Float, y: Float = 0f, z: Float = 0f): Float = perlinNoise.noise(x, y, z)
+
+    /** How many octaves of noise to add up (4 by default); more is rougher. */
+    fun noiseDetail(lod: Int) = perlinNoise.detail(lod)
+
+    /** Like noiseDetail(lod), and how much each octave counts compared to the previous (0.5 by default). */
+    fun noiseDetail(lod: Int, falloff: Float) = perlinNoise.detail(lod, falloff)
+
+    fun noiseSeed(seed: Long) = perlinNoise.seed(seed)
 }
 
 /** One finger on the canvas. [id] stays the same while that finger stays down. */
