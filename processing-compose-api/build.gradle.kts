@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.maven.publish)
 }
 
 kotlin {
@@ -106,3 +107,9 @@ kotlin {
     }
 
 }
+
+// The iOS targets check that the API stays pure Kotlin (CLAUDE.md rule 7); they are not published
+// until an iOS backend exists.
+tasks.withType<AbstractPublishToMaven>()
+    .matching { it.name.startsWith("publishIos") }
+    .configureEach { enabled = false }

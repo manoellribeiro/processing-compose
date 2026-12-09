@@ -131,18 +131,39 @@ can stay as stubs (`TODO()` or "not supported yet") until a real backend exists.
    a canvas exists. Processing features are kept unless a decision says otherwise: `colorMode` → `Color`;
    no `fullScreen()` (the canvas fills its composable); `registerMethod` → `SketchObserver`; `delay()` waits
    only for that sketch. Still to add: keyboard input, fonts, offscreen buffers, and shapes beyond the basics.
-4. Publishing: publish the core to Maven Central under our own group (with sources and the LGPL license),
-   then the libraries. Set up CI.
+4. Publishing: set up (2026-12-10). All four library modules are published to Maven Central as
+   `io.github.manoellribeiro:<module name>` (LGPL 2.1, Android artifacts only) by
+   `.github/workflows/release.yml` when a GitHub Release is published; see "Releasing".
+   Still to do: CI on every push and pull request.
 5. Later: more KMP targets, and a `backend-libprocessing` (FFI to the Rust core) once it supports
    embedding in a host-provided surface on mobile.
    3D (`P2D`/`P3D`) through `AndroidEmbeddedExternalSurface` (Compose-native GL), possibly reusing
    `PSurfaceGLES` (already Fragment-free since `CORE_CHANGES.md` #2).
+
+## Releasing
+
+- Publish a GitHub Release (Releases → Draft a new release) with a new tag. Saving a draft does nothing.
+  The tag is the version: `X.Y.Z` (stable, "Set as a pre-release" unticked) or `X.Y.Z-alpha01` /
+  `-beta01` / `-rc01` (pre-release, ticked). The workflow refuses any other tag or a mismatched box.
+- Before tagging, update the version in `README.md`'s install snippet.
+- The workflow runs the tests, then signs and publishes all four artifacts with that version and
+  releases them on Maven Central. A version on Central is permanent: never reuse one; fix forward.
+- If the run fails before publishing, delete the Release and its tag, fix, and create them again.
+- Secrets (repo settings → Actions): `MAVEN_CENTRAL_USERNAME`/`MAVEN_CENTRAL_PASSWORD` (a Central Portal
+  user token), `SIGNING_KEY` (ASCII-armored private GPG key, public half on keyserver.ubuntu.com) and
+  `SIGNING_KEY_PASSWORD`.
+- Local builds are `0.0.0-SNAPSHOT` and unsigned. To inspect artifacts without touching `~/.m2`:
+  `./gradlew publishToMavenLocal -Dmaven.repo.local=<folder>`.
+- `:processing-compose-api` keeps its iOS targets as the rule-7 compile check, but its iOS publications are
+  switched off until an iOS backend exists.
 
 ## Conventions
 
 - Kotlin for everything except `:processing-android-core` (Java).
 - Base package: `manoellribeiro.dev`.
 - Gradle Kotlin DSL with the version catalog in `gradle/libs.versions.toml`.
+- `compileSdk` is never higher than what the Compose BOM requires (37.1 for BOM 2026.12.00, hence
+  `minorApiLevel = 1`); when the BOM changes, follow its requirement, not more.
 - Keep Processing's features and names in the API. Leaving one out or redesigning it is a decision recorded
   in the roadmap, never a default.
 - Optional Android-only escape hatch (later): a `LegacyProcessingView(papplet)` for existing Java sketches,
