@@ -131,7 +131,7 @@ can stay as stubs (`TODO()` or "not supported yet") until a real backend exists.
    a canvas exists. Processing features are kept unless a decision says otherwise: `colorMode` → `Color`;
    no `fullScreen()` (the canvas fills its composable); `registerMethod` → `SketchObserver`; `delay()` waits
    only for that sketch. Still to add: keyboard input, fonts, offscreen buffers, and shapes beyond the basics.
-4. Publishing: set up (2026-12-10). All four library modules are published to Maven Central as
+4. ✅ Publishing: set up and first release `0.0.1` on Maven Central (2026-12-10). All four library modules are published to Maven Central as
    `io.github.manoellribeiro:<module name>` (LGPL 2.1, Android artifacts only) by
    `.github/workflows/release.yml` when a GitHub Release is published; see "Releasing".
    Still to do: CI on every push and pull request.
